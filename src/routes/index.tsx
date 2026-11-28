@@ -149,7 +149,7 @@ function Home() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-paper to-paper-2 pt-12 pb-0">
+      <section className="bg-gradient-to-b from-paper to-paper-2 pt-12 pb-14">
         <div className="wrap">
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
             <div className="rise-in">
@@ -205,26 +205,7 @@ function Home() {
             </div>
           </div>
 
-          <dl className="mt-14 grid grid-cols-2 border-t border-border sm:grid-cols-4">
-            {figures.map((s, i) => (
-              <Reveal
-                key={s.l}
-                delay={i * 80}
-                className="border-b border-border px-3 py-6 text-center sm:border-r sm:last:border-r-0"
-              >
-                <dt className="sr-only">{s.l}</dt>
-                <dd>
-                  <div className="font-serif text-[30px] font-semibold text-primary-deep sm:text-[34px]">
-                    {s.n}
-                  </div>
-                  <div className="mt-1 text-[12.5px] font-semibold text-muted-foreground">
-                    {s.l}
-                  </div>
-                </dd>
-              </Reveal>
-            ))}
-          </dl>
-          <p className="py-4 text-center text-[13.5px] font-semibold text-muted-foreground">
+          <p className="mt-12 border-t border-border pt-6 text-center text-[13.5px] font-semibold text-muted-foreground">
             {home.engagementLine || DEFAULT_ENGAGEMENT_LINE}
           </p>
         </div>
