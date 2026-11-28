@@ -211,6 +211,28 @@ function Home() {
         </div>
       </section>
 
+      <section className="py-14 sm:py-16">
+        <div className="wrap">
+          <SectionHead
+            eyebrow="The case for a second term"
+            title="Why Oyo Central should re-elect Akintunde"
+          />
+          <div className="hairline-grid grid sm:grid-cols-3">
+            {VALUE_PROPS.map((v, i) => (
+              <Reveal
+                key={v.title}
+                delay={i * 90}
+                className="bg-card px-6 py-7 transition-all duration-300 hover:-translate-y-1 hover:bg-primary-tint/40 hover:shadow-[0_14px_30px_rgba(18,52,36,.09)]"
+              >
+                <span className="text-xs font-bold text-accent-deep">{v.tag}</span>
+                <h3 className="mt-2 text-[19px] leading-snug font-semibold">{v.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{v.body}</p>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-primary-deep py-15 text-on-dark">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
           <Reveal>
@@ -252,28 +274,6 @@ function Home() {
       <AchievementsSection cards={achievements} />
 
       <ManifestoScorecard items={promises} projects={countProjects(achievements)} compact />
-
-      <section className="py-16 sm:py-19">
-        <div className="wrap">
-          <SectionHead
-            eyebrow="The case for a second term"
-            title="Why Oyo Central should re-elect Akintunde"
-          />
-          <div className="hairline-grid grid sm:grid-cols-3">
-            {VALUE_PROPS.map((v, i) => (
-              <Reveal
-                key={v.title}
-                delay={i * 90}
-                className="bg-card px-6 py-7 transition-all duration-300 hover:-translate-y-1 hover:bg-primary-tint/40 hover:shadow-[0_14px_30px_rgba(18,52,36,.09)]"
-              >
-                <span className="text-xs font-bold text-accent-deep">{v.tag}</span>
-                <h3 className="mt-2 text-[19px] leading-snug font-semibold">{v.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{v.body}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="pb-16 sm:pb-19">
         <div className="wrap">
