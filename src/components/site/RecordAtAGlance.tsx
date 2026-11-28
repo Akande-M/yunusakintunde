@@ -17,7 +17,7 @@ export function RecordAtAGlance({ tiles, projects }: { tiles: GlanceTile[]; proj
   if (!tiles.length) return null;
   return (
     <section
-      className="border-t border-border bg-paper-2 py-14 sm:py-16"
+      className="border-t border-border bg-paper-2 py-12 sm:py-14"
       aria-labelledby="glance-title"
     >
       <div className="wrap">

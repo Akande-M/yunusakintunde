@@ -252,7 +252,7 @@ function LgaCard({ card }: { card: AchievementCard }) {
           return (
             <li
               key={`${play}-${i}`}
-              style={play ? { animationDelay: `${i * 110}ms` } : undefined}
+              style={play ? { animationDelay: `${Math.min(i, 8) * 60}ms` } : undefined}
               className={`flex items-start gap-3 border-b border-border/70 py-3 ${play ? "slide-in-x" : ""}`}
             >
               <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-bold text-primary-foreground">
@@ -275,7 +275,7 @@ export function AchievementsSection({ cards }: { cards: AchievementCard[] }) {
   if (cards.length === 0) return null;
   const lgas = cards.filter((c) => c.zone.toLowerCase() !== "senate").length;
   return (
-    <section className="bg-paper-2 py-16 sm:py-20" aria-labelledby="achievements-title">
+    <section className="bg-paper-2 py-12 sm:py-14" aria-labelledby="achievements-title">
       <div className="wrap">
         <Reveal className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-[62ch]">
@@ -295,7 +295,12 @@ export function AchievementsSection({ cards }: { cards: AchievementCard[] }) {
             View all achievements →
           </Link>
         </Reveal>
-        <AutoCarousel label="Major achievements by local government" interval={9000} arrows>
+        <AutoCarousel
+          label="Major achievements by local government"
+          interval={9000}
+          arrows
+          autoHeight
+        >
           {cards.map((c) => (
             <LgaCard key={c.title} card={c} />
           ))}

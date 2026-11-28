@@ -16,6 +16,7 @@ import { applyNationalLeaders } from "@/content-updates/2026-11-25-national-lead
 import { applyRestoreUpdate22 } from "@/content-updates/2026-11-26-restore-update-22";
 import { applyMasterFacts } from "@/content-updates/2026-11-26-master-facts";
 import { applyOfficeFeedback } from "@/content-updates/2026-11-27-office-feedback";
+import { applyOyoZoneAchievements } from "@/content-updates/2026-11-28-oyo-zone-achievements";
 
 /*
  * Content updates: new or rewritten content that ships with the code (text, captions, photos
@@ -263,6 +264,16 @@ export const CONTENT_UPDATES: ContentUpdate[] = [
       "This hides the previous promise tracker and 2027 agenda (they are kept and can be shown again under Record & Agenda), removes photos from the achievement cards except four accurate ones, and rewrites the Recognition page text. Nothing is deleted.",
     viewUrl: "/",
     apply: (progress) => applyOfficeFeedback(progress),
+  },
+  {
+    id: "2026-11-28-oyo-zone-achievements",
+    title: "Full achievement lists for Afijio, Atiba, Oyo East and Oyo West",
+    summary:
+      "Replaces the short lists on the Afijio (12), Atiba (11), Oyo East (11) and Oyo West (13) achievement cards with the office’s full lists, and adds each local government’s schools renovated. They show on the Achievements page and in “Major achievements” on the homepage. The projects & programmes count rises with them.",
+    replaces:
+      "This replaces the current items on those four cards. The accurate photos on the Afijio (NAPTIN training), Oyo East (borehole) and Oyo West (Isokun health centre) cards stay with those items.",
+    viewUrl: "/achievements",
+    apply: (progress) => applyOyoZoneAchievements(progress),
   },
 ];
 

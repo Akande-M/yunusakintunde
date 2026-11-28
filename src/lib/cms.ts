@@ -33,6 +33,8 @@ export type NewsCardData = {
   image: string;
   alt: string;
   slug?: string | undefined;
+  /** The post's slug even when it has no article page (used to pick homepage stories). */
+  postKey?: string | undefined;
 };
 
 export type ArticleData = {
@@ -261,6 +263,7 @@ export function getNewsList(limit?: number): Promise<NewsCardData[]> {
         image: siteUrl(r.hero_image_url) || PLACEHOLDER_IMG,
         alt: r.hero_alt,
         slug: r.body.trim() ? r.slug : undefined,
+        postKey: r.slug,
       }));
     },
     () => (limit ? NEWS.slice(0, limit) : NEWS),

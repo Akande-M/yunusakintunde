@@ -176,7 +176,7 @@ export function ManifestoScorecard({
     .filter(({ it }) => filter === "All" || scoreStatus(it) === filter);
 
   return (
-    <section id={id} className="scroll-mt-24 py-16 sm:py-19">
+    <section id={id} className="scroll-mt-24 py-12 sm:py-14">
       <div className="wrap">
         <SectionHead
           eyebrow="Promises kept"

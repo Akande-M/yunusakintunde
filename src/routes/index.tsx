@@ -1,11 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { keyFigures } from "@/lib/key-figures";
-import { getAchievements, getEndorsements, getNewsList, getRecord, youtubeId } from "@/lib/cms";
+import { Fragment, useState } from "react";
+import {
+  getAchievements,
+  getEndorsements,
+  getNewsList,
+  getRecord,
+  youtubeId,
+  type NewsCardData,
+} from "@/lib/cms";
 import { ManifestoScorecard } from "@/components/site/ManifestoScorecard";
 import { RecordAtAGlance } from "@/components/site/RecordAtAGlance";
 import { countProjects } from "@/lib/key-figures";
-import { DEFAULT_ENGAGEMENT_LINE, DEFAULT_GLANCE_TILES } from "@/lib/cms-defaults";
+import {
+  DEFAULT_ENGAGEMENT_LINE,
+  DEFAULT_GLANCE_TILES,
+  homeSectionOrder,
+  type HomeSectionId,
+} from "@/lib/cms-defaults";
 import { AchievementsSection } from "@/components/site/Achievements";
 import { useSiteSettings } from "@/lib/use-settings";
 import { AutoCarousel } from "@/components/site/AutoCarousel";
@@ -36,18 +47,18 @@ export const Route = createFileRoute("/")({
   }),
   loader: async () => {
     const [news, endorsements, achievements, press, record] = await Promise.all([
-      getNewsList(9),
+      getNewsList(),
       getEndorsements(),
       getAchievements(),
       getPressLinks().catch(() => []),
       getRecord(),
     ]);
-    // The four newest stories from "In the press" join the news carousel.
+    // All stories are loaded so the CMS can pick which ones the homepage shows.
     return {
       news,
       endorsements,
       achievements,
-      press: sortPress(press).slice(0, 4),
+      press: sortPress(press),
       promises: record.kept,
     };
   },
@@ -140,78 +151,46 @@ function CampaignVideo({
   );
 }
 
+type Story = { kind: "post"; post: NewsCardData } | { kind: "press"; press: PressLink };
+
+/** The stories chosen in the CMS, in order; with none chosen, the 9 newest posts and 4 newest press stories. */
+function homeStories(
+  chosen: string[] | undefined,
+  news: NewsCardData[],
+  press: PressLink[],
+): Story[] {
+  const picked = (chosen ?? [])
+    .map((k): Story | null => {
+      if (k.startsWith("post:")) {
+        const post = news.find((n) => n.postKey === k.slice(5));
+        return post ? { kind: "post", post } : null;
+      }
+      if (k.startsWith("press:")) {
+        const it = press.find((p) => p.url === k.slice(6));
+        return it ? { kind: "press", press: it } : null;
+      }
+      return null;
+    })
+    .filter((x): x is Story => x !== null);
+  if (picked.length) return picked;
+  return [
+    ...news.slice(0, 9).map((post): Story => ({ kind: "post", post })),
+    ...press.slice(0, 4).map((it): Story => ({ kind: "press", press: it })),
+  ];
+}
+
 function Home() {
   const { news, endorsements, achievements, press, promises } = Route.useLoaderData();
   const [reading, setReading] = useState<PressLink | null>(null);
   const { home, images } = useSiteSettings();
-  const figures = keyFigures(home.stats, achievements);
-  const headlineStat = figures.find((f) => /project/i.test(f.l)) ?? figures[0] ?? { n: "", l: "" };
+  const projects = countProjects(achievements);
+  const stories = homeStories(home.featuredNews, news, press);
+  const engagement = (home.engagementLine ?? DEFAULT_ENGAGEMENT_LINE).trim();
+  const hidden = new Set(home.hiddenSections ?? []);
 
-  return (
-    <>
-      <section className="bg-gradient-to-b from-paper to-paper-2 pt-12 pb-14">
-        <div className="wrap">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
-            <div className="rise-in">
-              <Eyebrow>{home.heroEyebrow}</Eyebrow>
-              <h1 className="text-[30px] leading-[1.08] font-semibold sm:text-[40px] lg:text-[48px]">
-                {home.heroTitle}
-              </h1>
-              <p className="mt-4 max-w-[62ch] text-[17px] text-muted-foreground sm:text-lg">
-                {home.heroBody}
-              </p>
-              <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap">
-                <Link to="/get-involved" className={btn.gold}>
-                  Get in touch
-                </Link>
-                <Link to="/achievements" className={btn.outline}>
-                  Explore achievements
-                </Link>
-              </div>
-              <ApcBadge size="lg" className="mt-6" />
-            </div>
-
-            <div className="relative rise-in sm:mb-8">
-              <div className="relative overflow-hidden rounded-lg">
-                <AutoCarousel
-                  label="Photos of Senator Akintunde"
-                  dotsClassName="absolute right-0 bottom-4 left-0 mt-0"
-                >
-                  {home.heroSlides.map((slide, i) => (
-                    <SmartImage
-                      key={slide.url + i}
-                      src={slide.url}
-                      alt={slide.alt}
-                      ratio="aspect-[4/5]"
-                      priority={i === 0}
-                      imgStyle={{ objectPosition: slide.focus || "center 20%" }}
-                    />
-                  ))}
-                </AutoCarousel>
-              </div>
-              <span className="absolute top-3 right-3 rounded-sm bg-accent px-3 py-1.5 text-xs font-extrabold text-accent-foreground shadow-lg sm:top-5 sm:-right-3 sm:rotate-3 sm:px-4 sm:py-2 sm:text-[13px]">
-                RE-ELECT 2027
-              </span>
-              {headlineStat && (
-                <div className="mt-4 flex items-baseline gap-3 border border-border bg-card px-5 py-4 sm:-ml-5 sm:mt-5">
-                  <div className="font-serif text-[26px] font-bold text-primary">
-                    {headlineStat.n}
-                  </div>
-                  <div className="text-[12.5px] font-semibold text-muted-foreground">
-                    {headlineStat.l}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <p className="mt-12 border-t border-border pt-6 text-center text-[13.5px] font-semibold text-muted-foreground">
-            {home.engagementLine || DEFAULT_ENGAGEMENT_LINE}
-          </p>
-        </div>
-      </section>
-
-      <section className="py-14 sm:py-16">
+  const sections: Record<HomeSectionId, React.ReactNode> = {
+    case: (
+      <section className="py-12 sm:py-14">
         <div className="wrap">
           <SectionHead
             eyebrow="The case for a second term"
@@ -222,7 +201,7 @@ function Home() {
               <Reveal
                 key={v.title}
                 delay={i * 90}
-                className="bg-card px-6 py-7 transition-all duration-300 hover:-translate-y-1 hover:bg-primary-tint/40 hover:shadow-[0_14px_30px_rgba(18,52,36,.09)]"
+                className="bg-card px-6 py-6 transition-all duration-300 hover:-translate-y-1 hover:bg-primary-tint/40 hover:shadow-[0_14px_30px_rgba(18,52,36,.09)] sm:py-7"
               >
                 <span className="text-xs font-bold text-accent-deep">{v.tag}</span>
                 <h3 className="mt-2 text-[19px] leading-snug font-semibold">{v.title}</h3>
@@ -232,9 +211,10 @@ function Home() {
           </div>
         </div>
       </section>
-
-      <section className="bg-primary-deep py-15 text-on-dark">
-        <div className="wrap grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
+    ),
+    film: (
+      <section className="bg-primary-deep py-12 text-on-dark sm:py-14">
+        <div className="wrap grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
           <Reveal>
             <blockquote className="max-w-[46ch] font-serif text-[21px] leading-[1.4] italic sm:text-[26px]">
               “{home.quote}”
@@ -265,17 +245,17 @@ function Home() {
           </Reveal>
         </div>
       </section>
-
+    ),
+    glance: (
       <RecordAtAGlance
         tiles={home.glanceTiles?.length ? home.glanceTiles : DEFAULT_GLANCE_TILES}
-        projects={countProjects(achievements)}
+        projects={projects}
       />
-
-      <AchievementsSection cards={achievements} />
-
-      <ManifestoScorecard items={promises} projects={countProjects(achievements)} compact />
-
-      <section className="pb-16 sm:pb-19">
+    ),
+    achievements: <AchievementsSection cards={achievements} />,
+    scorecard: <ManifestoScorecard items={promises} projects={projects} compact />,
+    news: stories.length ? (
+      <section className="py-12 sm:py-14">
         <div className="wrap">
           <SectionHead
             eyebrow="Latest from the office"
@@ -292,28 +272,28 @@ function Home() {
               gapClassName="-ml-5"
               slideClassName="basis-[88%] pl-5 sm:basis-1/2 lg:basis-1/3"
             >
-              {news.map((n) => (
-                <div
-                  key={n.title}
-                  className="flex h-full border border-border bg-card [&>article]:w-full"
-                >
-                  <NewsCard {...n} />
-                </div>
-              ))}
-              {press.map((p) => (
-                <div key={p.url} className="flex h-full">
-                  <PressCard it={p} onOpen={setReading} />
-                </div>
-              ))}
+              {stories.map((st) =>
+                st.kind === "post" ? (
+                  <div
+                    key={`post-${st.post.postKey ?? st.post.title}`}
+                    className="flex h-full border border-border bg-card [&>article]:w-full"
+                  >
+                    <NewsCard {...st.post} />
+                  </div>
+                ) : (
+                  <div key={`press-${st.press.url}`} className="flex h-full">
+                    <PressCard it={st.press} onOpen={setReading} />
+                  </div>
+                ),
+              )}
             </AutoCarousel>
           </Reveal>
         </div>
       </section>
-
-      <PressReader open={reading} onClose={() => setReading(null)} />
-
-      {endorsements.length > 0 && (
-        <section className="py-16 sm:py-19">
+    ) : null,
+    endorsements:
+      endorsements.length > 0 ? (
+        <section className="py-12 sm:py-14">
           <div className="wrap">
             <SectionHead eyebrow="Endorsements" title="Standing with Akintunde 2027" />
             <Reveal>
@@ -342,21 +322,21 @@ function Home() {
             </Reveal>
           </div>
         </section>
-      )}
-
-      <section className="border-t border-border bg-paper-2 py-16">
+      ) : null,
+    contact: (
+      <section className="border-t border-border bg-paper-2 py-12 sm:py-14">
         <div className="wrap text-center">
           <h2 className="text-[24px] font-semibold sm:text-[28px]">Contact the Senator’s office</h2>
-          <p className="mx-auto mt-3 mb-7 max-w-[58ch] text-[17px] text-muted-foreground">
+          <p className="mx-auto mt-3 mb-6 max-w-[58ch] text-[16px] text-muted-foreground sm:text-[17px]">
             Send an enquiry, reach the liaison officers in your local government, or explore the
             record.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link to="/get-involved" className={`${btn.gold} px-7 text-[15px]`}>
+          <div className="mx-auto grid max-w-[420px] grid-cols-2 gap-2.5 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-3">
+            <Link to="/get-involved" className={`${btn.gold} col-span-2 px-7 text-[15px]`}>
               Get in touch
             </Link>
             <Link to="/achievements" className={btn.outline}>
-              Explore achievements
+              Achievements
             </Link>
             <Link to="/$slug" params={{ slug: "bills-and-motions" }} className={btn.outline}>
               Legislative record
@@ -374,6 +354,72 @@ function Home() {
           </div>
         </div>
       </section>
+    ),
+  };
+
+  return (
+    <>
+      <section className="bg-gradient-to-b from-paper to-paper-2 pt-8 pb-10 sm:pt-12 sm:pb-12">
+        <div className="wrap">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
+            <div className="rise-in">
+              <Eyebrow>{home.heroEyebrow}</Eyebrow>
+              <h1 className="text-[30px] leading-[1.08] font-semibold sm:text-[40px] lg:text-[48px]">
+                {home.heroTitle}
+              </h1>
+              <p className="mt-4 max-w-[62ch] text-[17px] text-muted-foreground sm:text-lg">
+                {home.heroBody}
+              </p>
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link to="/get-involved" className={btn.gold}>
+                  Get in touch
+                </Link>
+                <Link to="/achievements" className={btn.outline}>
+                  Explore achievements
+                </Link>
+              </div>
+              <ApcBadge size="lg" className="mt-6" />
+            </div>
+
+            <div className="relative rise-in">
+              <div className="relative overflow-hidden rounded-lg">
+                <AutoCarousel
+                  label="Photos of Senator Akintunde"
+                  dotsClassName="absolute right-0 bottom-4 left-0 mt-0"
+                >
+                  {home.heroSlides.map((slide, i) => (
+                    <SmartImage
+                      key={slide.url + i}
+                      src={slide.url}
+                      alt={slide.alt}
+                      ratio="aspect-[4/5]"
+                      priority={i === 0}
+                      imgStyle={{ objectPosition: slide.focus || "center 20%" }}
+                    />
+                  ))}
+                </AutoCarousel>
+              </div>
+              <span className="absolute top-3 right-3 rounded-sm bg-accent px-3 py-1.5 text-xs font-extrabold text-accent-foreground shadow-lg sm:top-5 sm:-right-3 sm:rotate-3 sm:px-4 sm:py-2 sm:text-[13px]">
+                RE-ELECT 2027
+              </span>
+            </div>
+          </div>
+
+          {engagement && (
+            <p className="mt-10 border-t border-border pt-5 text-center text-[13.5px] font-semibold text-muted-foreground">
+              {engagement}
+            </p>
+          )}
+        </div>
+      </section>
+
+      {homeSectionOrder(home.sectionOrder)
+        .filter((id) => !hidden.has(id))
+        .map((id) => (
+          <Fragment key={id}>{sections[id]}</Fragment>
+        ))}
+
+      <PressReader open={reading} onClose={() => setReading(null)} />
     </>
   );
 }

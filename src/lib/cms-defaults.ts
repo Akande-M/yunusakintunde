@@ -41,7 +41,43 @@ export type HomeSettings = {
   engagementLine?: string;
   /** "The record at a glance" tiles under the manifesto scorecard. */
   glanceTiles?: GlanceTile[];
+  /** Order of the homepage sections below the top (ids from HOME_SECTIONS). Empty = default order. */
+  sectionOrder?: string[];
+  /** Homepage sections switched off (ids from HOME_SECTIONS). */
+  hiddenSections?: string[];
+  /**
+   * Stories chosen for the homepage news carousel, in order: "post:<slug>" for a News post,
+   * "press:<link>" for an "In the press" story. Empty = automatic (newest first).
+   */
+  featuredNews?: string[];
 };
+
+/** The homepage sections that can be moved or hidden in the CMS (the top of the page stays first). */
+export const HOME_SECTIONS = [
+  { id: "case", label: "Why Oyo Central should re-elect Akintunde" },
+  { id: "film", label: "Quote and campaign film (green band)" },
+  { id: "glance", label: "The record at a glance" },
+  { id: "achievements", label: "Major achievements in every local government" },
+  { id: "scorecard", label: "2023 manifesto scorecard" },
+  { id: "news", label: "News & updates" },
+  { id: "endorsements", label: "Endorsements (shows only when there are endorsements)" },
+  { id: "contact", label: "Contact the Senator’s office" },
+] as const;
+export type HomeSectionId = (typeof HOME_SECTIONS)[number]["id"];
+
+/** The saved order, with unknown ids dropped and any missing section added in its default place. */
+export function homeSectionOrder(order: string[] | undefined): HomeSectionId[] {
+  const ids = HOME_SECTIONS.map((s) => s.id) as HomeSectionId[];
+  const saved = (order ?? []).filter((id): id is HomeSectionId => ids.includes(id as HomeSectionId));
+  const out = [...new Set(saved)];
+  ids.forEach((id, i) => {
+    if (out.includes(id)) return;
+    // Put a missing section after the section that comes before it by default.
+    const prev = ids.slice(0, i).reverse().find((p) => out.includes(p));
+    out.splice(prev ? out.indexOf(prev) + 1 : 0, 0, id);
+  });
+  return out;
+}
 
 /** One tile: headline figure (n), area (l), short note and the page it links to. */
 export type GlanceTile = { n: string; l: string; note: string; href: string };

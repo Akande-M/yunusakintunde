@@ -16,6 +16,7 @@ export function AutoCarousel({
   dots = true,
   dotsClassName = "",
   arrows = false,
+  autoHeight = false,
 }: {
   children: ReactNode;
   interval?: number;
@@ -25,6 +26,8 @@ export function AutoCarousel({
   dots?: boolean;
   dotsClassName?: string;
   arrows?: boolean;
+  /** Size the carousel to the slide on show, so a short slide leaves no empty space below it. */
+  autoHeight?: boolean;
 }) {
   const slides = Children.toArray(children);
   const [viewportRef, api] = useEmblaCarousel({
@@ -60,6 +63,26 @@ export function AutoCarousel({
     return () => window.clearInterval(id);
   }, [api, interval, slides.length]);
 
+  // Auto height: follow the selected slide's height (and any change in it, e.g. images loading).
+  const [height, setHeight] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (!api || !autoHeight) return;
+    const measure = () => {
+      const el = api.slideNodes()[api.selectedScrollSnap()];
+      if (el) setHeight(el.offsetHeight);
+    };
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    api.slideNodes().forEach((n) => ro?.observe(n));
+    measure();
+    api.on("select", measure);
+    api.on("reInit", measure);
+    return () => {
+      ro?.disconnect();
+      api.off("select", measure);
+      api.off("reInit", measure);
+    };
+  }, [api, autoHeight]);
+
   const pause = useCallback(() => (paused.current = true), []);
   const resume = useCallback(() => (paused.current = false), []);
 
@@ -75,8 +98,12 @@ export function AutoCarousel({
       onTouchStart={pause}
       onTouchEnd={resume}
     >
-      <div ref={viewportRef} className="overflow-hidden">
-        <div className={`flex touch-pan-y ${gapClassName}`}>
+      <div
+        ref={viewportRef}
+        className={`overflow-hidden ${autoHeight ? "transition-[height] duration-300 ease-out" : ""}`}
+        style={autoHeight && height ? { height } : undefined}
+      >
+        <div className={`flex touch-pan-y ${autoHeight ? "items-start" : ""} ${gapClassName}`}>
           {slides.map((child, i) => (
             <div
               key={i}

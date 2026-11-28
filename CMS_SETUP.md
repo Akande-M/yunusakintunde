@@ -337,3 +337,17 @@ After uploading and republishing, open **Start here** and apply “Office feedba
 - **Menu**: Constituency submenu (Education, Healthcare & Outreach, Roads & Infrastructure, Water & Solar Lighting,
   Markets & Electricity, Skills, Jobs & Empowerment, Agriculture), Political submenu (4 tabs), News & Media → Press Releases.
 - **News** has the six categories from the office’s guide; press items show “From {source}”.
+
+## Update 26: Oyo-zone achievement lists, homepage order and news picker
+
+After uploading and republishing, open **Start here** and apply “Full achievement lists for Afijio, Atiba, Oyo East and Oyo West”.
+
+- **Achievement cards**: Afijio (12), Atiba (11), Oyo East (11) and Oyo West (13) now carry the office’s full lists and
+  “Schools renovated”. They feed the Achievements page and the homepage “Major achievements” carousel.
+- **Homepage sections**: Header, footer & home → Homepage → “Homepage sections”. Arrows move a section, the eye hides
+  or shows it. The top of the page (headline and photo carousel) always stays first.
+- **News on the homepage**: same tab → “News on the homepage”. Add stories (news posts or “In the press” items) and
+  order them. With none picked, the newest 9 posts and 4 press stories show automatically.
+- The figure card under the hero photo is gone, an empty line under the hero no longer leaves a gap, section spacing
+  is tighter on phones and desktop, and the achievements carousel now fits each local government’s card instead of
+  the tallest one.

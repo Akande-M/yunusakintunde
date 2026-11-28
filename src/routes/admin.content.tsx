@@ -20,6 +20,7 @@ import {
 } from "@/components/admin/content-forms";
 import { uploadMedia } from "@/components/admin/upload";
 import { LgaContactsEditor } from "@/components/admin/LgaContactsEditor";
+import { HomeNewsPicker, HomeSectionsEditor } from "@/components/admin/HomeLayoutEditor";
 import {
   abtn,
   Card,
@@ -322,6 +323,8 @@ function HomeForm({
 
   return (
     <div className="space-y-5">
+      <HomeSectionsEditor settings={settings} setSettings={setSettings} />
+      <HomeNewsPicker settings={settings} setSettings={setSettings} />
       <HeroSlidesEditor settings={settings} setSettings={setSettings} />
       <Card>
         <h2 className="mb-3 text-[15px] font-bold">Top of the homepage</h2>
@@ -351,12 +354,10 @@ function HomeForm({
       </Card>
 
       <Card>
-        <h2 className="mb-1 text-[15px] font-bold">Key figures (homepage and Achievements page)</h2>
+        <h2 className="mb-1 text-[15px] font-bold">Key figures (top of the Achievements page)</h2>
         <p className="mb-3 text-[12.5px] text-muted-foreground">
-          These are the approved figures. They show on the homepage and at the top of the
-          Achievements page, so both always agree. Type <code>{"{projects}"}</code> as the number to
-          show the live count of projects & programmes from the achievement cards. The projects
-          figure also appears on the card beside the portrait.
+          These are the approved figures shown at the top of the Achievements page. Type <code>{"{projects}"}</code> as the number to
+          show the live count of projects & programmes from the achievement cards.
         </p>
         <div className="space-y-2">
           {home.stats.map((s, i) => (
