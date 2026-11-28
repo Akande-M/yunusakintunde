@@ -110,7 +110,7 @@ export const DEFAULT_GLANCE_TILES: GlanceTile[] = [
 ];
 
 export const DEFAULT_ENGAGEMENT_LINE =
-  "Regular constituency engagements across the 11 local government areas of Oyo Central Senatorial District.";
+  "\n";
 
 export type FooterSettings = {
   topLine: string;
