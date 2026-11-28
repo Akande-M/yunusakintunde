@@ -244,14 +244,14 @@ function Home() {
         </div>
       </section>
 
-      <AchievementsSection cards={achievements} />
-
-      <ManifestoScorecard items={promises} projects={countProjects(achievements)} compact />
-
       <RecordAtAGlance
         tiles={home.glanceTiles?.length ? home.glanceTiles : DEFAULT_GLANCE_TILES}
         projects={countProjects(achievements)}
       />
+
+      <AchievementsSection cards={achievements} />
+
+      <ManifestoScorecard items={promises} projects={countProjects(achievements)} compact />
 
       <section className="py-16 sm:py-19">
         <div className="wrap">
