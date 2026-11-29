@@ -351,3 +351,17 @@ After uploading and republishing, open **Start here** and apply “Full achievem
 - The figure card under the hero photo is gone, an empty line under the hero no longer leaves a gap, section spacing
   is tighter on phones and desktop, and the achievements carousel now fits each local government’s card instead of
   the tallest one.
+
+## Update 27: Recognition awards carousel, news categories, Press Releases vs News & Updates
+
+After uploading and republishing, open **Start here** and apply “Recognition: the office’s 15 awards and award carousel…”.
+
+- **Recognition**: the top of the page is a carousel of the 15 award graphics; “Awards and honours at a glance” lists
+  the same 15 awards. Any page can have a header carousel: **Pages → (page) → More photos at the top (carousel)**.
+- **Achievements**: four key figures are back at the top (edit them in Header, footer & home → Key figures).
+- **News page** has two tabs:
+  - **News & Updates**: links to stories on other websites, added under **News → Media coverage**.
+  - **Press Releases**: stories written in the CMS (**News → New press release**). The menu’s “Press Releases” opens this tab.
+- **Categories**: “Press Release” is a category; pick **+ New category…** in a story’s Category box to add your own.
+  Media coverage links can be given a category too (or left on automatic).
+- Story pages no longer show a “Photos from the event” heading; extra photos (optional) show under the story.

@@ -17,6 +17,7 @@ import { applyRestoreUpdate22 } from "@/content-updates/2026-11-26-restore-updat
 import { applyMasterFacts } from "@/content-updates/2026-11-26-master-facts";
 import { applyOfficeFeedback } from "@/content-updates/2026-11-27-office-feedback";
 import { applyOyoZoneAchievements } from "@/content-updates/2026-11-28-oyo-zone-achievements";
+import { applyAwardsAndStats } from "@/content-updates/2026-11-29-awards-and-stats";
 
 /*
  * Content updates: new or rewritten content that ships with the code (text, captions, photos
@@ -274,6 +275,17 @@ export const CONTENT_UPDATES: ContentUpdate[] = [
       "This replaces the current items on those four cards. The accurate photos on the Afijio (NAPTIN training), Oyo East (borehole) and Oyo West (Isokun health centre) cards stay with those items.",
     viewUrl: "/achievements",
     apply: (progress) => applyOyoZoneAchievements(progress),
+  },
+  {
+    id: "2026-11-29-awards-and-stats",
+    title:
+      "Recognition: the office’s 15 awards and award carousel; key figures back on Achievements",
+    summary:
+      "Turns the top of Recognition into a carousel of the office’s 15 award graphics. Replaces “Awards and honours at a glance” with the same 15 awards, newest first, and brings the category lists below it in line (new awards added, dates corrected). Puts four key figures back at the top of the Achievements page: your projects figure, 9,000+ solar streetlights, 89 solar-powered boreholes and 7 bills.",
+    replaces:
+      "This replaces the Recognition header photo (it moves into “Recognition in pictures”), the awards cards (COP28, COP29 and Korea stay in International Engagements) and the Academic, Professional and Youth lists. Your projects figure on Achievements is kept as it is.",
+    viewUrl: "/recognition",
+    apply: (progress) => applyAwardsAndStats(progress),
   },
 ];
 

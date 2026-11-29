@@ -15,6 +15,8 @@ import { LGAS, lgaSlug, matchLga, zoneOf, ZONES } from "@/lib/lgas";
 import { Emphasised, ItemArt } from "./Achievements";
 import { PhotoGallery } from "./PhotoGallery";
 import { ShapedImage } from "./ShapedImage";
+import { AutoCarousel } from "./AutoCarousel";
+import { splitShape, withShape } from "@/lib/image-shape";
 import { ProjectsList } from "./ProjectsList";
 import { Reveal } from "./Reveal";
 import { btn, Eyebrow, SectionHead } from "./ui";
@@ -797,6 +799,28 @@ function LgaTabs({ page, data }: { page: SitePage; data: PageData }) {
   );
 }
 
+/** The main photo plus the extra photos, sliding; every slide uses the main photo's frame. */
+function HeroCarousel({ page }: { page: SitePage }) {
+  const { shape } = splitShape(page.heroImage);
+  const frame = (url: string) => (shape ? withShape(splitShape(url).src, shape) : url);
+  const photos = [page.heroImage, ...(page.heroSlides ?? [])];
+  return (
+    <div className={`w-full ${shape === "portrait" ? "mx-auto max-w-[440px]" : ""}`}>
+      <AutoCarousel label={`Photos: ${page.title}`}>
+        {photos.map((u, i) => (
+          <ShapedImage
+            key={u + i}
+            url={frame(u)}
+            alt={i === 0 ? page.heroAlt || page.title : `${page.title}, photo ${i + 1}`}
+            loading={i === 0 ? "eager" : "lazy"}
+            className="rounded-lg border border-border"
+          />
+        ))}
+      </AutoCarousel>
+    </div>
+  );
+}
+
 export function PageView({ page, data }: { page: SitePage; data: PageData }) {
   const tabsAt = page.sections.findIndex(inTabs);
   const namedAt = page.sections.findIndex((s) => Boolean(s.tab));
@@ -818,14 +842,16 @@ export function PageView({ page, data }: { page: SitePage; data: PageData }) {
               </p>
             )}
           </div>
-          {page.heroImage && (
+          {page.heroImage && page.heroSlides?.length ? (
+            <HeroCarousel page={page} />
+          ) : page.heroImage ? (
             <ShapedImage
               url={page.heroImage}
               alt={page.heroAlt || page.title}
               loading="eager"
               className="rounded-lg border border-border"
             />
-          )}
+          ) : null}
         </div>
       </section>
 

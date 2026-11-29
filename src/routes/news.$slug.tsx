@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { SmartImage } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
 import { getArticle } from "@/lib/cms";
+import { postCategory } from "@/lib/press";
 
 export const Route = createFileRoute("/news/$slug")({
   loader: async ({ params }) => {
@@ -40,14 +41,17 @@ function NewsArticle() {
         <div className="wrap max-w-3xl">
           <Link
             to="/news"
+            hash="press-releases"
             className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-primary hover:text-primary-hover"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Back to all news
+            Back to press releases
           </Link>
           <Reveal>
             <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <span className="font-medium text-accent-foreground">{article.category}</span>
+              <span className="font-medium text-accent-foreground">
+                {pressLabel(postCategory(article.category, article.title))}
+              </span>
               <span aria-hidden="true">·</span>
               <time>{article.date}</time>
             </p>
@@ -77,10 +81,7 @@ function NewsArticle() {
           </Reveal>
 
           {article.photos.length > 0 && (
-            <Reveal className="mt-12">
-              <h2 className="mb-5 font-heading text-xl font-semibold text-foreground">
-                Photos from the event
-              </h2>
+            <Reveal className="mt-10">
               <div className="space-y-8">
                 {article.photos.map((photo) => (
                   <figure key={photo.url}>
@@ -98,6 +99,9 @@ function NewsArticle() {
     </>
   );
 }
+
+const pressLabel = (c: string) =>
+  /^press release/i.test(c) ? "Press release" : `Press release · ${c}`;
 
 function ArticleNotFound() {
   return (

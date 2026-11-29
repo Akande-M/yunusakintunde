@@ -14,6 +14,7 @@ import {
   Spinner,
 } from "@/components/admin/kit";
 import { PageHeadingCard } from "@/components/admin/PageHeadingCard";
+import { postCategory } from "@/lib/press";
 import { PressLinksEditor } from "@/components/admin/PressLinksEditor";
 
 export const Route = createFileRoute("/admin/news/")({
@@ -70,10 +71,10 @@ function NewsList() {
     <>
       <PageTitle
         title="News"
-        sub="Stories appear on the homepage (latest 3) and the News page. Drafts are only visible here."
+        sub="Press releases: stories written here are the office’s own news and show under Press Releases on the News page. Links to other websites go in Media coverage below and show under News & Updates. Drafts are only visible here."
         action={
           <Link to="/admin/news/$id" params={{ id: "new" }} className={abtn.primary}>
-            <Plus className="size-4" /> New story
+            <Plus className="size-4" /> New press release
           </Link>
         }
       />
@@ -114,7 +115,8 @@ function NewsList() {
                     {r.title}
                   </Link>
                   <div className="text-[12.5px] text-muted-foreground">
-                    {format(new Date(r.published_at), "d MMM yyyy")} · {r.category}
+                    {format(new Date(r.published_at), "d MMM yyyy")} · Press release ·{" "}
+                    {postCategory(r.category, r.title)}
                     {!r.body.trim() && " · card only (no full story)"}
                   </div>
                 </div>

@@ -13,7 +13,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { toParagraphs } from "@/lib/cms";
-import { NEWS_FILTERS } from "@/lib/site-data";
+import { addNewsCategory, getNewsCategories, NEWS_CATEGORIES, postCategory } from "@/lib/press";
 import { uploadMedia } from "@/components/admin/upload";
 import {
   abtn,
@@ -46,8 +46,6 @@ type Post = {
   published_at: string;
 };
 
-const CATEGORIES = NEWS_FILTERS.filter((c) => c !== "All");
-
 const slugify = (s: string) =>
   s
     .toLowerCase()
@@ -64,7 +62,7 @@ function blank(): Post {
     slug: "",
     title: "",
     summary: "",
-    category: "Constituency",
+    category: "Press Release",
     body: "",
     hero_image_url: null,
     hero_alt: "",
@@ -83,6 +81,9 @@ function NewsEditor() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [categories, setCategories] = useState<string[]>([...NEWS_CATEGORIES]);
+  const [newCategory, setNewCategory] = useState<string | null>(null);
+  useEffect(() => void getNewsCategories().then(setCategories), []);
   const photoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -100,8 +101,11 @@ function NewsEditor() {
           void navigate({ to: "/admin/news" });
           return;
         }
+        const d = data as Post;
         setPost({
-          ...(data as Post),
+          ...d,
+          // Older stories used "Senate floor", "Constituency"… shown here as the office's categories.
+          category: postCategory(d.category, d.title),
           photos: Array.isArray(data.photos) ? (data.photos as Photo[]) : [],
         });
       });
@@ -295,7 +299,7 @@ function NewsEditor() {
 
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-bold">Photos from the event</h2>
+              <h2 className="text-[15px] font-bold">More photos (optional)</h2>
               <button
                 type="button"
                 className={abtn.outline}
@@ -320,7 +324,8 @@ function NewsEditor() {
             </div>
             {post.photos.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Optional. You can select several photos at once.
+                Leave empty for a story with just the main photo. Photos added here show under the
+                story, without a heading. You can select several at once.
               </p>
             )}
             <ul className="space-y-3">
@@ -435,16 +440,63 @@ function NewsEditor() {
             </div>
           </Card>
           <Card>
-            <Field label="Category">
+            <Field
+              label="Category"
+              hint="Every story written here is listed under Press Releases on the News page; the category is the filter within it."
+            >
               <select
                 className={inputCls}
                 value={post.category}
-                onChange={(e) => set("category", e.target.value)}
+                onChange={(e) =>
+                  e.target.value === "__new__"
+                    ? setNewCategory("")
+                    : set("category", e.target.value)
+                }
               >
-                {CATEGORIES.map((c) => (
+                {[...new Set([...categories, post.category].filter(Boolean))].map((c) => (
                   <option key={c}>{c}</option>
                 ))}
+                <option value="__new__">+ New category…</option>
               </select>
+              {newCategory !== null && (
+                <div className="mt-2 flex gap-2">
+                  <input
+                    autoFocus
+                    className={inputCls}
+                    placeholder="Name of the new category"
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className={`${abtn.primary} shrink-0`}
+                    disabled={!newCategory.trim()}
+                    onClick={() =>
+                      void addNewsCategory(newCategory)
+                        .then((list) => {
+                          setCategories(list);
+                          const name =
+                            list.find(
+                              (c) => c.toLowerCase() === newCategory.trim().toLowerCase(),
+                            ) ?? newCategory.trim();
+                          set("category", name);
+                          setNewCategory(null);
+                          toast.success(`Category “${name}” added.`);
+                        })
+                        .catch((e) => toast.error(errMsg(e)))
+                    }
+                  >
+                    Add
+                  </button>
+                  <button
+                    type="button"
+                    className={`${abtn.outline} shrink-0`}
+                    onClick={() => setNewCategory(null)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
             </Field>
             <Field label="Date shown on the story" hint="Set a future time to schedule it.">
               <input

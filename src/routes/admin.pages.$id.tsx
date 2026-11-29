@@ -19,6 +19,8 @@ import { db } from "@/lib/db";
 import { getAchievements, getRecord } from "@/lib/cms";
 import {
   getAreaSections,
+  getPageSlides,
+  PAGE_SLIDES_KEY,
   getSubpages,
   blankSection,
   normalizeSections,
@@ -603,6 +605,8 @@ function PageEditor() {
     });
   const [preview, setPreview] = useState<PageData | null>(null);
   const [menuRows, setMenuRows] = useState<MenuRow[] | null>(null);
+  // Extra photos at the top of the page (a carousel with the main photo), kept in site_settings.
+  const [slides, setSlides] = useState<string[]>([]);
   const [placement, setPlacement] = useState<Placement>({
     parent: NOT_IN_MENU,
     label: "",
@@ -625,6 +629,7 @@ function PageEditor() {
         const d = data as Page & { hero_image: string | null; sections: unknown };
         setPage({ ...d, hero_image: d.hero_image ?? "", sections: normalizeSections(d.sections) });
         setSavedSlug(d.slug);
+        void getPageSlides().then((all) => setSlides(all[d.slug] ?? []));
         void loadMenuRows().then((rows) => {
           setMenuRows(rows);
           if (rows) setPlacement(currentPlacement(rows, d.slug, d.title));
@@ -735,6 +740,18 @@ function PageEditor() {
         setPlacement(currentPlacement(fresh, slug, payload.title));
       }
     }
+    // The carousel photos, under this page's (possibly new) web address.
+    {
+      const all = await getPageSlides().catch(() => ({}) as Record<string, string[]>);
+      if (savedSlug && savedSlug !== slug) delete all[savedSlug];
+      const list = slides.filter(Boolean);
+      if (list.length) all[slug] = list;
+      else delete all[slug];
+      const r = await db
+        .from("site_settings")
+        .upsert({ key: PAGE_SLIDES_KEY, value: all }, { onConflict: "key" });
+      if (r.error) toast.error(`Saved, but the photo carousel wasn't: ${errMsg(r.error)}`);
+    }
     setSaving(false);
     setDirty(false);
     setSavedSlug(slug);
@@ -839,6 +856,69 @@ function PageEditor() {
                 onChange={(e) => set("hero_alt", e.target.value)}
               />
             </Field>
+            <div className="mt-5 border-t border-border pt-4">
+              <h3 className="text-[14px] font-bold">More photos at the top (carousel)</h3>
+              <p className="mt-1 mb-3 text-[12.5px] text-muted-foreground">
+                Add photos here to turn the main photo into a slideshow. They use the main photo’s
+                frame and slide every 5 seconds. Leave empty for a single photo.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {slides.map((u, i) => (
+                  <div key={i} className="rounded-sm border border-border p-3">
+                    <div className="mb-2 flex items-center justify-between text-[12.5px] font-semibold">
+                      Photo {i + 2}
+                      <span className="flex gap-1">
+                        <button
+                          type="button"
+                          className={abtn.icon}
+                          aria-label="Move earlier"
+                          disabled={i === 0}
+                          onClick={() => {
+                            const n = [...slides];
+                            [n[i - 1], n[i]] = [n[i]!, n[i - 1]!];
+                            setSlides(n);
+                            setDirty(true);
+                          }}
+                        >
+                          <ArrowUp className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className={abtn.icon}
+                          aria-label="Remove this photo"
+                          onClick={() => {
+                            setSlides(slides.filter((_, j) => j !== i));
+                            setDirty(true);
+                          }}
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </span>
+                    </div>
+                    <ImageField
+                      value={u}
+                      folder="pages"
+                      onChange={(v) => {
+                        setSlides(slides.map((x, j) => (j === i ? v : x)));
+                        setDirty(true);
+                      }}
+                    />
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                className={`${abtn.outline} mt-3`}
+                disabled={!page.hero_image}
+                title={page.hero_image ? undefined : "Add the main photo first"}
+                onClick={() => {
+                  setSlides([...slides, ""]);
+                  setDirty(true);
+                }}
+              >
+                <Plus className="size-4" /> Add a photo
+              </button>
+            </div>
           </Card>
           <div>
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">

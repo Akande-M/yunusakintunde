@@ -47,7 +47,7 @@ export type HomeSettings = {
   hiddenSections?: string[];
   /**
    * Stories chosen for the homepage news carousel, in order: "post:<slug>" for a News post,
-   * "press:<link>" for an "In the press" story. Empty = automatic (newest first).
+   * "press:<link>" for a "Media coverage" story. Empty = automatic (newest first).
    */
   featuredNews?: string[];
 };

@@ -114,12 +114,12 @@ export function HomeNewsPicker({ settings, setSettings }: Props) {
         ...rows.map((r) => ({
           key: `post:${r.slug}`,
           label: r.title,
-          sub: `News post · ${String(r.published_at ?? "").slice(0, 10)}`,
+          sub: `Press release · ${String(r.published_at ?? "").slice(0, 10)}`,
         })),
         ...sortPress(press).map((p: PressLink) => ({
           key: `press:${p.url}`,
           label: p.title,
-          sub: `In the press · ${p.source}${p.date ? ` · ${p.date}` : ""}`,
+          sub: `Media coverage · ${p.source}${p.date ? ` · ${p.date}` : ""}`,
         })),
       ]);
     })();
@@ -133,7 +133,8 @@ export function HomeNewsPicker({ settings, setSettings }: Props) {
       <h2 className="mb-1 text-[15px] font-bold">News on the homepage</h2>
       <p className="mb-3 text-[12.5px] text-muted-foreground">
         Pick the stories for the “News & updates” carousel and put them in order. With none picked,
-        the homepage shows the 9 newest news posts and the 4 newest press stories automatically.
+        the homepage shows the 9 newest press releases and the 4 newest media-coverage stories
+        automatically.
       </p>
       {chosen.length === 0 ? (
         <p className="mb-3 rounded-sm border border-dashed border-border px-3 py-3 text-[13px] text-muted-foreground">

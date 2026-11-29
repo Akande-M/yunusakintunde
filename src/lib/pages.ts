@@ -79,6 +79,8 @@ export type SitePage = {
   eyebrow: string;
   intro: string;
   heroImage: string;
+  /** More photos after the main one: the top of the page becomes a carousel. */
+  heroSlides?: string[];
   heroAlt: string;
   seoDescription: string;
   sections: PageSection[];
@@ -198,16 +200,39 @@ export function toSitePage(r: PageRow): SitePage {
   };
 }
 
+/** site_settings key: { [page slug]: photo URLs shown after the page's main photo }. */
+export const PAGE_SLIDES_KEY = "page_hero_slides";
+
+export async function getPageSlides(): Promise<Record<string, string[]>> {
+  const { data } = await db
+    .from("site_settings")
+    .select("value")
+    .eq("key", PAGE_SLIDES_KEY)
+    .maybeSingle();
+  const v = (data as { value: unknown } | null)?.value;
+  if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+  const out: Record<string, string[]> = {};
+  for (const [k, list] of Object.entries(v as Record<string, unknown>))
+    if (Array.isArray(list)) out[k] = list.filter((u): u is string => typeof u === "string" && !!u);
+  return out;
+}
+
 export async function getPage(slug: string): Promise<SitePage | null> {
   try {
-    const { data, error } = await db
-      .from("site_pages")
-      .select("slug,title,eyebrow,intro,hero_image,hero_alt,seo_description,sections")
-      .eq("slug", slug)
-      .eq("status", "published")
-      .maybeSingle();
+    const [{ data, error }, slides] = await Promise.all([
+      db
+        .from("site_pages")
+        .select("slug,title,eyebrow,intro,hero_image,hero_alt,seo_description,sections")
+        .eq("slug", slug)
+        .eq("status", "published")
+        .maybeSingle(),
+      getPageSlides().catch(() => ({}) as Record<string, string[]>),
+    ]);
     if (error) throw error;
-    return data ? toSitePage(data as PageRow) : null;
+    if (!data) return null;
+    const page = toSitePage(data as PageRow);
+    const extra = (slides[slug] ?? []).map((u) => siteUrl(u)).filter(Boolean);
+    return extra.length ? { ...page, heroSlides: extra } : page;
   } catch (err) {
     console.warn("[cms] page", slug, err);
     return null;

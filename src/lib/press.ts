@@ -9,6 +9,8 @@ export type PressLink = {
   date: string;
   image: string;
   summary: string;
+  /** Chosen in the CMS; empty = worked out from the headline. */
+  category?: string;
 };
 
 export const PRESS_KEY = "press_links";
@@ -97,6 +99,7 @@ export function normalizePress(v: unknown): PressLink[] {
       date: String(x.date ?? ""),
       image: String(x.image ?? ""),
       summary: String(x.summary ?? ""),
+      category: String(x.category ?? ""),
     }));
 }
 
@@ -122,20 +125,62 @@ export async function savePressLinks(items: PressLink[]) {
   if (error) throw error;
 }
 
-/** The News & Media categories the office asked for. */
+/** The News & Media categories the office asked for. More can be added in the CMS. */
 export const NEWS_CATEGORIES = [
+  "Press Release",
   "Legislative Activities",
   "Constituency Projects",
   "Community Engagements",
   "Political Activities",
-  "Press Releases",
   "Media Interviews",
 ] as const;
-export type NewsCategory = (typeof NEWS_CATEGORIES)[number];
+export type NewsCategory = string;
 
-const CATEGORY_RULES: [NewsCategory, RegExp][] = [
+/** site_settings key: the categories added in the CMS (string[]). */
+export const NEWS_CATEGORIES_KEY = "news_categories";
+
+/** The built-in categories followed by the ones added in the CMS. */
+export function allCategories(extra: unknown): string[] {
+  const added = Array.isArray(extra)
+    ? extra.filter((c): c is string => typeof c === "string" && !!c.trim()).map((c) => c.trim())
+    : [];
+  return [...new Set<string>([...NEWS_CATEGORIES, ...added])];
+}
+
+export async function getNewsCategories(): Promise<string[]> {
+  try {
+    const { data } = await db
+      .from("site_settings")
+      .select("value")
+      .eq("key", NEWS_CATEGORIES_KEY)
+      .maybeSingle();
+    return allCategories((data as { value: unknown } | null)?.value);
+  } catch {
+    return [...NEWS_CATEGORIES];
+  }
+}
+
+/** Adds a category to the CMS list (no-op if it is already there). */
+export async function addNewsCategory(name: string): Promise<string[]> {
+  const cur = await getNewsCategories();
+  const clean = name.trim();
+  const added = cur.filter((c) => !(NEWS_CATEGORIES as readonly string[]).includes(c));
+  if (clean && !cur.some((c) => c.toLowerCase() === clean.toLowerCase())) added.push(clean);
+  const { error } = await db
+    .from("site_settings")
+    .upsert({ key: NEWS_CATEGORIES_KEY, value: added }, { onConflict: "key" });
+  if (error) throw error;
+  return allCategories(added);
+}
+
+export const categorySlug = (c: string) =>
+  c
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const CATEGORY_RULES: [string, RegExp][] = [
   ["Media Interviews", /youtube\.com|youtu\.be|interview|on video|tells? (tvc|channels|arise)/i],
-  ["Press Releases", /statement|press release|urged|condemn|condol|congratulat|felicitat/i],
   [
     "Legislative Activities",
     /senate|\bbill\b|motion|budget|plenary|committee|geomatics|upgrade|public hearing|constitution amendment/i,
@@ -147,17 +192,27 @@ const CATEGORY_RULES: [NewsCategory, RegExp][] = [
   ["Community Engagements", /stakeholders?|community|town hall|security|visit|courtesy|meets?\b/i],
 ];
 
-/** A story's category, from what it is about (title, source and link). */
-export function categoryOf(it: { title: string; url?: string; source?: string }): NewsCategory {
+/** A media-coverage story's category: the one chosen in the CMS, or worked out from the headline. */
+export function categoryOf(it: {
+  title: string;
+  url?: string;
+  source?: string;
+  category?: string;
+}): NewsCategory {
+  if (it.category?.trim()) return it.category.trim();
   const text = `${it.title} ${it.url ?? ""} ${it.source ?? ""}`;
   return CATEGORY_RULES.find(([, re]) => re.test(text))?.[0] ?? "Political Activities";
 }
 
-/** The office's own news posts, by their CMS category. */
+/** The office's own news posts (press releases), by their CMS category. */
 export function postCategory(category: string, title: string): NewsCategory {
-  if (/senate/i.test(category)) return "Legislative Activities";
-  if (/constituency/i.test(category)) return "Constituency Projects";
-  if (/campaign/i.test(category)) return "Political Activities";
-  if (/media/i.test(category)) return categoryOf({ title });
+  const c = (category ?? "").trim();
+  // Categories from before the office's list.
+  if (/^senate( floor)?$/i.test(c)) return "Legislative Activities";
+  if (/^constituency$/i.test(c)) return "Constituency Projects";
+  if (/campaign/i.test(c)) return "Political Activities";
+  if (/^media( coverage)?$/i.test(c)) return "Media Interviews";
+  if (/^community$/i.test(c)) return "Community Engagements";
+  if (c) return c;
   return categoryOf({ title });
 }

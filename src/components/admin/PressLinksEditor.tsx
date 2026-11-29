@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, ExternalLink, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
+  categoryOf,
+  getNewsCategories,
   canonicalUrl,
   getPressLinks,
   savePressLinks,
@@ -25,14 +27,16 @@ export async function withPreview(it: PressLink, overwrite = false): Promise<Pre
   };
 }
 
-/** Admin → News: the "In the press" links shown on the News page. */
+/** Admin → News: the "Media coverage" links shown under News & Updates on the News page. */
 export function PressLinksEditor() {
   const [items, setItems] = useState<PressLink[] | null>(null);
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
 
+  const [categories, setCategories] = useState<string[]>([]);
   useEffect(() => void getPressLinks().then(setItems), []);
+  useEffect(() => void getNewsCategories().then(setCategories), []);
   if (!items) return null;
 
   const set = (next: PressLink[]) => {
@@ -98,13 +102,14 @@ export function PressLinksEditor() {
     <Card className="mt-8">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-serif text-[20px] font-semibold">In the press</h2>
+          <h2 className="font-serif text-[20px] font-semibold">Media coverage</h2>
           <p className="text-[13px] text-muted-foreground">
-            Articles about the Senator on other news websites. Paste a link and the headline,
-            picture and description are filled in for you. They show on the News page, 16 per page.
+            Articles and videos about the Senator on other websites. Paste a link and the headline,
+            picture and description are filled in for you. They show under News &amp; Updates on the
+            News page, 16 per page. Stories written in the CMS above are Press Releases.
           </p>
         </div>
-        <a href="/news#in-the-press" target="_blank" rel="noreferrer" className={abtn.outline}>
+        <a href="/news#news-updates" target="_blank" rel="noreferrer" className={abtn.outline}>
           <ExternalLink className="size-4" /> View
         </a>
       </div>
@@ -160,6 +165,28 @@ export function PressLinksEditor() {
                   onChange={(e) => patch(i, { date: e.target.value })}
                 />
               </div>
+              <select
+                className={inputCls}
+                aria-label="Category"
+                value={it.category ?? ""}
+                onChange={(e) => patch(i, { category: e.target.value })}
+              >
+                <option value="">
+                  Category: automatic ({categoryOf({ ...it, category: "" })})
+                </option>
+                {[
+                  ...new Set(
+                    [
+                      ...categories.filter((c) => !/^press release/i.test(c)),
+                      it.category ?? "",
+                    ].filter(Boolean),
+                  ),
+                ].map((c) => (
+                  <option key={c} value={c}>
+                    Category: {c}
+                  </option>
+                ))}
+              </select>
               <textarea
                 className={inputCls}
                 rows={2}

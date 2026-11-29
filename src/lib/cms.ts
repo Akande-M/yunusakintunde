@@ -15,6 +15,7 @@ import {
 import { STATIC_ARTICLES } from "@/lib/static-articles";
 import { ACHIEVEMENTS, normalizeItems, type AchievementCard } from "@/lib/achievements-data";
 import { normalizeSections } from "@/lib/pages";
+import { postCategory } from "@/lib/press";
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from "@/lib/cms-defaults";
 
 /*
@@ -257,7 +258,7 @@ export function getNewsList(limit?: number): Promise<NewsCardData[]> {
       const rows = must<NewsRow[]>(await query);
       return rows.map((r): NewsCardData => ({
         date: cardDate(r.published_at),
-        category: r.category,
+        category: postCategory(r.category, r.title),
         title: r.title,
         summary: r.summary,
         image: siteUrl(r.hero_image_url) || PLACEHOLDER_IMG,

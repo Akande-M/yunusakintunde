@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, ExternalLink, Newspaper, PlayCircle } from "
 import { format } from "date-fns";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { hostOf, youtubeIdOf, type PressLink } from "@/lib/press";
-import { SectionHead } from "./ui";
 
 const PER_PAGE = 16; // 4 × 4
 
@@ -196,13 +195,8 @@ export function PressCoverage({ items }: { items: PressLink[] }) {
     top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   return (
-    <section
-      ref={top}
-      id="in-the-press"
-      className="scroll-mt-24 border-t border-border bg-paper-2 py-12 sm:py-14"
-    >
+    <section ref={top} id="media-coverage" className="scroll-mt-24 py-8 sm:py-10">
       <div className="wrap">
-        <SectionHead eyebrow="In the press" title="Senator Akintunde in the news" />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {shown.map((it) => (
             <li key={it.url} className="flex">
