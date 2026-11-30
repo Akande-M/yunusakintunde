@@ -197,7 +197,11 @@ const RAW: RawCard[] = [
 ];
 
 /** Accepts the stored shape (plain strings from the first version, or {text, image}). */
-export function normalizeItems(v: unknown): AchievementItem[] {
+/**
+ * Clean list of items. Empty rows are dropped, except while editing in the CMS
+ * (`keepEmpty`), where a newly added row starts empty and must stay on screen.
+ */
+export function normalizeItems(v: unknown, { keepEmpty = false } = {}): AchievementItem[] {
   if (!Array.isArray(v)) return [];
   return v
     .map((x): AchievementItem =>
@@ -211,7 +215,7 @@ export function normalizeItems(v: unknown): AchievementItem[] {
               : {}),
           },
     )
-    .filter((x) => x.text.trim());
+    .filter((x) => keepEmpty || x.text.trim());
 }
 
 export const ACHIEVEMENTS: AchievementCard[] = RAW.map((c) => ({

@@ -379,3 +379,10 @@ After uploading and republishing, open **Start here** and apply “Add the Video
   The tab is stored in site_settings (`video_categories`).
 - **Contact page**: the gold “Send an enquiry” button is at the top right, above the local government tabs, and scrolls
   to the form.
+
+## Update 29: “Add achievement” works; sitemap and robots.txt
+
+- **Achievement cards → Edit → “Add achievement”** (both lists, e.g. the achievements and “Schools renovated”) now adds
+  a new empty row to type into. Before, the new row was removed instantly because it was empty. Empty rows are still
+  dropped when you save. The “10 major achievements” count on the website follows the number of items.
+- `public/sitemap.xml` and `public/robots.txt` (admin excluded) for search engines.

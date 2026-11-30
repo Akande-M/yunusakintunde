@@ -47,7 +47,7 @@ const FIELDS: FieldDef[] = [
     name: "heading",
     label: "List heading",
     type: "text",
-    hint: "e.g. “10 major achievements” or “Sponsored bills”",
+    hint: "e.g. “10 major achievements” (the number updates itself on the website to match the list) or “Sponsored bills”",
   },
   {
     name: "items",

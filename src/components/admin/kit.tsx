@@ -463,7 +463,10 @@ export function FieldsForm({
               label={`${f.label}${f.required ? " *" : ""}`}
               {...(f.hint ? { hint: f.hint } : {})}
             >
-              <ItemsEditor value={normalizeItems(v)} onChange={(next) => set(f.name, next)} />
+              <ItemsEditor
+                value={normalizeItems(v, { keepEmpty: true })}
+                onChange={(next) => set(f.name, next)}
+              />
             </Field>
           );
         }

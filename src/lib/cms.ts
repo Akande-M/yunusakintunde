@@ -477,14 +477,18 @@ export function getAchievements(): Promise<AchievementCard[]> {
           .eq("published", true)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true }),
-      ).map((r) => ({
-        title: r.title,
-        zone: r.zone,
-        heading: r.heading,
-        items: normalizeItems(r.items),
-        extraHeading: r.extra_heading,
-        extraItems: normalizeItems(r.extra_items),
-      })),
+      ).map((r) => {
+        const items = normalizeItems(r.items);
+        return {
+          title: r.title,
+          zone: r.zone,
+          // "10 major achievements" follows the list: adding an 11th item makes it "11 …".
+          heading: r.heading.replace(/^\s*\d+(?=\s+major achievements?\b)/i, String(items.length)),
+          items,
+          extraHeading: r.extra_heading,
+          extraItems: normalizeItems(r.extra_items),
+        };
+      }),
     () => ACHIEVEMENTS,
   );
 }
