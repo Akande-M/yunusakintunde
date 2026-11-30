@@ -640,8 +640,10 @@ function LgaTabs({ page, data }: { page: SitePage; data: PageData }) {
         const said = here.sections.map(sectionText).join(" ");
         // Skip achievements the tab already lists (same school, market or place name).
         here.achievements.push(
-          ...c.items.filter(
-            (it) => rule.test(it.text) && !names(it.text).some((w) => said.includes(w)),
+          ...[...c.items, ...c.extraItems].filter(
+            (it) =>
+              (it.pages ? it.pages.includes(topic.topic) : rule.test(it.text)) &&
+              !names(it.text).some((w) => said.includes(w)),
           ),
         );
       }

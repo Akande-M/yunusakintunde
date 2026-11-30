@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { db } from "@/lib/db";
 import { isVisible, uploadMedia } from "@/components/admin/upload";
 import { normalizeItems, type AchievementItem } from "@/lib/achievements-data";
+import { TOPIC_RULES, type Topic } from "@/lib/pages";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -795,6 +796,12 @@ export function Collection({
   );
 }
 
+const TOPIC_SHORT: Record<Topic, string> = {
+  outreach: "Outreach",
+  infrastructure: "Infrastructure",
+  empowerment: "Skills, Jobs & Empowerment",
+};
+
 // ------------------------------------------------------------------ list of {text, image} rows
 /** Each row: the achievement text plus an optional photo of that project. */
 export function ItemsEditor({
@@ -857,6 +864,30 @@ export function ItemsEditor({
               placeholder="Describe the achievement…"
               onChange={(e) => patch(i, { text: e.target.value })}
             />
+            <fieldset className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+              <legend className="sr-only">Also show on pages</legend>
+              <span className="font-bold text-muted-foreground">Also show on:</span>
+              {(Object.keys(TOPIC_RULES) as Topic[]).map((t) => {
+                const on = it.pages ? it.pages.includes(t) : TOPIC_RULES[t].test(it.text);
+                return (
+                  <label key={t} className="flex items-center gap-1">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={(e) => {
+                        const cur = (Object.keys(TOPIC_RULES) as Topic[]).filter((k) =>
+                          it.pages ? it.pages.includes(k) : TOPIC_RULES[k].test(it.text),
+                        );
+                        patch(i, {
+                          pages: e.target.checked ? [...cur, t] : cur.filter((k) => k !== t),
+                        });
+                      }}
+                    />
+                    {TOPIC_SHORT[t]}
+                  </label>
+                );
+              })}
+            </fieldset>
             <div className="mt-1.5 flex flex-wrap gap-3 text-[12.5px] font-bold">
               <label className="cursor-pointer text-primary hover:underline">
                 {it.image ? "Replace photo" : "Add photo"}

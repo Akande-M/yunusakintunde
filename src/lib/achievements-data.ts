@@ -6,7 +6,8 @@ import { siteUrl } from "@/lib/asset-url";
  * `achievement_cards` table. Editors maintain the live copy in /admin/achievements.
  */
 /** One achievement. `image` is an optional photo of that project (uploaded in the CMS). */
-export type AchievementItem = { text: string; image: string };
+/** pages: which topic pages (outreach, infrastructure, empowerment) also list it; unset = decided by its wording. */
+export type AchievementItem = { text: string; image: string; pages?: string[] };
 
 export type AchievementCard = {
   title: string; // e.g. "Akinyele Local Government"
@@ -205,6 +206,9 @@ export function normalizeItems(v: unknown): AchievementItem[] {
         : {
             text: String((x as AchievementItem)?.text ?? ""),
             image: siteUrl(String((x as AchievementItem)?.image ?? "")),
+            ...(Array.isArray((x as AchievementItem)?.pages)
+              ? { pages: (x as AchievementItem).pages!.map(String) }
+              : {}),
           },
     )
     .filter((x) => x.text.trim());
