@@ -182,7 +182,7 @@ export async function getMediaLibrary(): Promise<{ items: MediaItem[]; tabs: str
     ...TAB_ORDER.filter((t) => present.has(t)),
     ...[...present].filter((t) => !TAB_ORDER.includes(t) && !GALLERY_FILTERS.includes(t as never)),
     ...GALLERY_FILTERS.filter(
-      (t) => t !== "All" && t !== "In Office" && (present.has(t) || t === "Videos"),
+      (t) => t !== "All" && t !== "In Office" && t !== "Videos" && present.has(t),
     ),
   ];
   return { items, tabs };
