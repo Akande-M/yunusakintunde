@@ -618,7 +618,11 @@ export function Collection({
       const v = editing[f.name];
       payload[f.name] =
         f.type === "items"
-          ? normalizeItems(v).map((it) => ({ text: it.text.trim(), image: it.image.trim() }))
+          ? normalizeItems(v).map((it) => ({
+              text: it.text.trim(),
+              image: it.image.trim(),
+              ...(it.pages ? { pages: it.pages } : {}),
+            }))
           : f.type === "lines"
             ? (Array.isArray(v) ? v : String(v ?? "").split("\n"))
                 .map((l) => String(l).trim())
