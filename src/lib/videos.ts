@@ -9,8 +9,8 @@ import { getGallery, type GalleryView } from "@/lib/cms";
 export const VIDEO_CATEGORIES = [
   "Media rounds",
   "Projects",
-  "Endorsements",
-  "Testimonials",
+  "Endorsement & Testimonials",
+  "Legislative",
   "Recognition and awards",
 ] as const;
 export type VideoCategory = (typeof VIDEO_CATEGORIES)[number];
