@@ -93,6 +93,7 @@ function NewsEditor() {
   const [dirty, setDirty] = useState(false);
   const [categories, setCategories] = useState<string[]>([...NEWS_CATEGORIES]);
   const [newCategory, setNewCategory] = useState<string | null>(null);
+  const [ytLink, setYtLink] = useState("");
   useEffect(() => void getNewsCategories().then(setCategories), []);
   const photoInput = useRef<HTMLInputElement>(null);
   // The web address the story was loaded/saved under (its category is filed under it).
@@ -158,7 +159,6 @@ function NewsEditor() {
     set("photos", list);
   };
 
-  const [ytLink, setYtLink] = useState("");
   function addYoutube() {
     if (!youtubeId(ytLink)) {
       toast.error("That doesn't look like a YouTube link.");
