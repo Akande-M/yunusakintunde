@@ -18,6 +18,7 @@ import { applyMasterFacts } from "@/content-updates/2026-11-26-master-facts";
 import { applyOfficeFeedback } from "@/content-updates/2026-11-27-office-feedback";
 import { applyOyoZoneAchievements } from "@/content-updates/2026-11-28-oyo-zone-achievements";
 import { applyAwardsAndStats } from "@/content-updates/2026-11-29-awards-and-stats";
+import { applyVideosMenu } from "@/content-updates/2026-11-30-videos-menu";
 
 /*
  * Content updates: new or rewritten content that ships with the code (text, captions, photos
@@ -286,6 +287,15 @@ export const CONTENT_UPDATES: ContentUpdate[] = [
       "This replaces the Recognition header photo (it moves into “Recognition in pictures”), the awards cards (COP28, COP29 and Korea stay in International Engagements) and the Academic, Professional and Youth lists. Your projects figure on Achievements is kept as it is.",
     viewUrl: "/recognition",
     apply: (progress) => applyAwardsAndStats(progress),
+  },
+  {
+    id: "2026-11-30-videos-menu",
+    title: "Add the Videos page to the News & Media menu",
+    summary:
+      "Adds “Videos” under News & Media in the menu. The Videos page has tabs for Media rounds, Projects, Endorsements, Testimonials, and Recognition and awards; add videos in the CMS under Videos.",
+    replaces: "Nothing is replaced; one menu link is added.",
+    viewUrl: "/videos",
+    apply: (progress) => applyVideosMenu(progress),
   },
 ];
 

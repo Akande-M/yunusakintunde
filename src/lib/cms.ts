@@ -15,7 +15,7 @@ import {
 import { STATIC_ARTICLES } from "@/lib/static-articles";
 import { ACHIEVEMENTS, normalizeItems, type AchievementCard } from "@/lib/achievements-data";
 import { normalizeSections } from "@/lib/pages";
-import { postCategory } from "@/lib/press";
+import { getPostCategoryMap, postCategory } from "@/lib/press";
 import { DEFAULT_SETTINGS, mergeSettings, type SiteSettings } from "@/lib/cms-defaults";
 
 /*
@@ -255,10 +255,11 @@ export function getNewsList(limit?: number): Promise<NewsCardData[]> {
         .lte("published_at", nowIso())
         .order("published_at", { ascending: false });
       if (limit) query = query.limit(limit);
-      const rows = must<NewsRow[]>(await query);
+      const [res, chosen] = await Promise.all([query, getPostCategoryMap()]);
+      const rows = must<NewsRow[]>(res);
       return rows.map((r): NewsCardData => ({
         date: cardDate(r.published_at),
-        category: postCategory(r.category, r.title),
+        category: postCategory(r.category, r.title, chosen[r.slug]),
         title: r.title,
         summary: r.summary,
         image: siteUrl(r.hero_image_url) || PLACEHOLDER_IMG,
@@ -286,10 +287,11 @@ export function getArticle(slug: string): Promise<ArticleData | null> {
       if (res.error) throw res.error;
       const r = res.data as NewsRow | null;
       if (!r || !r.body.trim()) return null;
+      const chosen = (await getPostCategoryMap())[r.slug];
       return {
         title: r.title,
         date: longDate(r.published_at),
-        category: r.category,
+        category: postCategory(r.category, r.title, chosen),
         hero: siteUrl(r.hero_image_url) || PLACEHOLDER_IMG,
         heroAlt: r.hero_alt,
         paragraphs: toParagraphs(r.body),

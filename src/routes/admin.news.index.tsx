@@ -14,7 +14,7 @@ import {
   Spinner,
 } from "@/components/admin/kit";
 import { PageHeadingCard } from "@/components/admin/PageHeadingCard";
-import { postCategory } from "@/lib/press";
+import { getPostCategoryMap, postCategory } from "@/lib/press";
 import { PressLinksEditor } from "@/components/admin/PressLinksEditor";
 
 export const Route = createFileRoute("/admin/news/")({
@@ -34,6 +34,8 @@ type Row = {
 
 function NewsList() {
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [chosen, setChosen] = useState<Record<string, string>>({});
+  useEffect(() => void getPostCategoryMap().then(setChosen), []);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<"all" | "draft" | "published">("all");
 
@@ -116,7 +118,7 @@ function NewsList() {
                   </Link>
                   <div className="text-[12.5px] text-muted-foreground">
                     {format(new Date(r.published_at), "d MMM yyyy")} · Press release ·{" "}
-                    {postCategory(r.category, r.title)}
+                    {postCategory(r.category, r.title, chosen[r.slug])}
                     {!r.body.trim() && " · card only (no full story)"}
                   </div>
                 </div>

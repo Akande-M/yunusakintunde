@@ -2,8 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { SmartImage } from "@/components/site/ui";
 import { Reveal } from "@/components/site/Reveal";
-import { getArticle } from "@/lib/cms";
-import { postCategory } from "@/lib/press";
+import { getArticle, youtubeId } from "@/lib/cms";
+import { mediaKind } from "@/lib/media-kind";
 
 export const Route = createFileRoute("/news/$slug")({
   loader: async ({ params }) => {
@@ -50,7 +50,7 @@ function NewsArticle() {
           <Reveal>
             <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
               <span className="font-medium text-accent-foreground">
-                {pressLabel(postCategory(article.category, article.title))}
+                {pressLabel(article.category)}
               </span>
               <span aria-hidden="true">·</span>
               <time>{article.date}</time>
@@ -85,7 +85,33 @@ function NewsArticle() {
               <div className="space-y-8">
                 {article.photos.map((photo) => (
                   <figure key={photo.url}>
-                    <SmartImage src={photo.url} alt={photo.alt} className="aspect-[16/10] w-full" />
+                    {mediaKind(photo.url) === "youtube" ? (
+                      <div className="relative aspect-video overflow-hidden bg-black">
+                        <iframe
+                          src={`https://www.youtube-nocookie.com/embed/${youtubeId(photo.url)}?rel=0`}
+                          title={photo.alt || photo.caption || "Video"}
+                          loading="lazy"
+                          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                          allowFullScreen
+                          className="absolute inset-0 size-full"
+                        />
+                      </div>
+                    ) : mediaKind(photo.url) === "video" ? (
+                      <video
+                        src={photo.url}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        aria-label={photo.alt || photo.caption || "Video"}
+                        className="aspect-video w-full bg-black"
+                      />
+                    ) : (
+                      <SmartImage
+                        src={photo.url}
+                        alt={photo.alt}
+                        className="aspect-[16/10] w-full"
+                      />
+                    )}
                     <figcaption className="mt-2 text-sm text-muted-foreground">
                       {photo.caption}
                     </figcaption>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type React from "react";
 import { Phone } from "lucide-react";
 import { ZONES, zoneOf } from "@/lib/lgas";
 import { formatPhone, telHref, type LgaContact, type LgaContacts } from "@/lib/lga-contacts";
@@ -9,7 +10,14 @@ const rank = (c: LgaContact) => RANK[c.role.toUpperCase().replace(/\W/g, "")] ??
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 /** "Contact Us": the Senator's people in each local government, one tab per local government. */
-export function LgaContactsSection({ data }: { data: LgaContacts }) {
+export function LgaContactsSection({
+  data,
+  action,
+}: {
+  data: LgaContacts;
+  /** Shown at the top right, beside the heading (e.g. "Send an enquiry"). */
+  action?: React.ReactNode;
+}) {
   const inLga = (l: string) =>
     data.people
       .filter((p) => p.lgas.includes(l))
@@ -45,6 +53,7 @@ export function LgaContactsSection({ data }: { data: LgaContacts }) {
           eyebrow="Your local government"
           title={data.heading || "Contact Us"}
           titleAs="h1"
+          action={action}
         />
         {data.intro && (
           <p className="-mt-3 mb-6 max-w-[70ch] text-[16px] text-muted-foreground">{data.intro}</p>

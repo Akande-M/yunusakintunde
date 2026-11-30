@@ -10,6 +10,7 @@ import {
   Loader2,
   LogOut,
   PenSquare,
+  Clapperboard,
   Users,
   UserPlus,
   Files,
@@ -331,6 +332,7 @@ const NAV = [
   { to: "/admin/photos", label: "Add photos", icon: ImagePlus },
   { to: "/admin/pages", label: "Pages", icon: Files },
   { to: "/admin/news", label: "News", icon: PenSquare },
+  { to: "/admin/videos", label: "Videos", icon: Clapperboard },
   { to: "/admin/signups", label: "Sign-ups", icon: UserPlus },
 ] as const;
 

@@ -8,13 +8,23 @@ import {
   ImagePlus,
   Loader2,
   Trash2,
+  Youtube,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { db } from "@/lib/db";
-import { toParagraphs } from "@/lib/cms";
-import { addNewsCategory, getNewsCategories, NEWS_CATEGORIES, postCategory } from "@/lib/press";
-import { uploadMedia } from "@/components/admin/upload";
+import { toParagraphs, youtubeId, youtubeThumb } from "@/lib/cms";
+import { mediaKind } from "@/lib/media-kind";
+import {
+  addNewsCategory,
+  dbCategory,
+  getNewsCategories,
+  getPostCategoryMap,
+  NEWS_CATEGORIES,
+  postCategory,
+  setPostCategory,
+} from "@/lib/press";
+import { MAX_VIDEO_MB, uploadMedia } from "@/components/admin/upload";
 import {
   abtn,
   Badge,
@@ -85,30 +95,35 @@ function NewsEditor() {
   const [newCategory, setNewCategory] = useState<string | null>(null);
   useEffect(() => void getNewsCategories().then(setCategories), []);
   const photoInput = useRef<HTMLInputElement>(null);
+  // The web address the story was loaded/saved under (its category is filed under it).
+  const savedSlug = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (isNew) return;
-    void db
-      .from("news_posts")
-      .select(
-        "id,slug,title,summary,category,body,hero_image_url,hero_alt,photos,status,published_at",
-      )
-      .eq("id", id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (error || !data) {
-          toast.error(error ? errMsg(error) : "Story not found");
-          void navigate({ to: "/admin/news" });
-          return;
-        }
-        const d = data as Post;
-        setPost({
-          ...d,
-          // Older stories used "Senate floor", "Constituency"… shown here as the office's categories.
-          category: postCategory(d.category, d.title),
-          photos: Array.isArray(data.photos) ? (data.photos as Photo[]) : [],
-        });
+    void Promise.all([
+      db
+        .from("news_posts")
+        .select(
+          "id,slug,title,summary,category,body,hero_image_url,hero_alt,photos,status,published_at",
+        )
+        .eq("id", id)
+        .maybeSingle(),
+      getPostCategoryMap(),
+    ]).then(([{ data, error }, chosen]) => {
+      if (error || !data) {
+        toast.error(error ? errMsg(error) : "Story not found");
+        void navigate({ to: "/admin/news" });
+        return;
+      }
+      const d = data as Post;
+      savedSlug.current = d.slug;
+      setPost({
+        ...d,
+        // The chosen category; older stories ("Senate floor"…) show as the office's categories.
+        category: postCategory(d.category, d.title, chosen[d.slug]),
+        photos: Array.isArray(data.photos) ? (data.photos as Photo[]) : [],
       });
+    });
   }, [id, isNew, navigate]);
 
   useEffect(() => {
@@ -143,9 +158,21 @@ function NewsEditor() {
     set("photos", list);
   };
 
+  const [ytLink, setYtLink] = useState("");
+  function addYoutube() {
+    if (!youtubeId(ytLink)) {
+      toast.error("That doesn't look like a YouTube link.");
+      return;
+    }
+    set("photos", [...(post?.photos ?? []), { url: ytLink.trim(), alt: "", caption: "" }]);
+    setYtLink("");
+  }
+
   async function addPhotos(files: FileList | null) {
     if (!files?.length) return;
     setUploading(true);
+    if (Array.from(files).some((f) => f.type.startsWith("video/")))
+      toast.message("Uploading video… keep this tab open until it finishes.");
     const added: Photo[] = [];
     for (const f of Array.from(files)) {
       try {
@@ -185,7 +212,8 @@ function NewsEditor() {
       slug: p.slug,
       title: p.title.trim(),
       summary: p.summary.trim(),
-      category: p.category,
+      // The table only accepts its original four values; the chosen category is filed below.
+      category: dbCategory(p.category),
       body: p.body.trim(),
       hero_image_url: p.hero_image_url || null,
       hero_alt: p.hero_alt.trim(),
@@ -196,6 +224,14 @@ function NewsEditor() {
     const res = p.id
       ? await db.from("news_posts").update(payload).eq("id", p.id).select("id").single()
       : await db.from("news_posts").insert(payload).select("id").single();
+    if (!res.error) {
+      try {
+        await setPostCategory(p.slug, p.category, savedSlug.current);
+        savedSlug.current = p.slug;
+      } catch (e) {
+        toast.error(`Saved, but the category wasn't: ${errMsg(e)}`);
+      }
+    }
     setSaving(false);
     if (res.error) {
       toast.error(errMsg(res.error));
@@ -299,7 +335,7 @@ function NewsEditor() {
 
           <Card>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[15px] font-bold">More photos (optional)</h2>
+              <h2 className="text-[15px] font-bold">More photos and videos (optional)</h2>
               <button
                 type="button"
                 className={abtn.outline}
@@ -311,41 +347,78 @@ function NewsEditor() {
                 ) : (
                   <ImagePlus className="size-4" />
                 )}{" "}
-                Add photos
+                Add photos or videos
               </button>
               <input
                 ref={photoInput}
                 type="file"
-                accept="image/*,.heic,.heif"
+                accept="image/*,.heic,.heif,video/mp4,video/webm,video/quicktime,.mov,.m4v"
                 multiple
                 hidden
                 onChange={(e) => void addPhotos(e.target.files)}
               />
             </div>
+            <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+              <input
+                className={inputCls}
+                placeholder="Or paste a YouTube link"
+                value={ytLink}
+                onChange={(e) => setYtLink(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addYoutube();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className={`${abtn.outline} shrink-0`}
+                disabled={!ytLink.trim()}
+                onClick={addYoutube}
+              >
+                <Youtube className="size-4" /> Add YouTube video
+              </button>
+            </div>
             {post.photos.length === 0 && (
               <p className="text-sm text-muted-foreground">
-                Leave empty for a story with just the main photo. Photos added here show under the
-                story, without a heading. You can select several at once.
+                Leave empty for a story with just the main photo. Photos and videos added here show
+                under the story, without a heading. You can select several at once. Video files over{" "}
+                {MAX_VIDEO_MB} MB are made smaller automatically first; for long videos, a YouTube
+                link is best.
               </p>
             )}
             <ul className="space-y-3">
               {post.photos.map((ph, i) => (
                 <li key={ph.url + i} className="flex gap-3 rounded-sm border border-border p-3">
-                  <img
-                    src={siteUrl(ph.url)}
-                    alt=""
-                    className="size-20 shrink-0 rounded-sm object-cover"
-                  />
+                  {mediaKind(ph.url) === "video" ? (
+                    <video
+                      src={siteUrl(ph.url)}
+                      muted
+                      preload="metadata"
+                      className="size-20 shrink-0 rounded-sm bg-black object-cover"
+                    />
+                  ) : (
+                    <img
+                      src={
+                        mediaKind(ph.url) === "youtube"
+                          ? (youtubeThumb(ph.url) ?? "")
+                          : siteUrl(ph.url)
+                      }
+                      alt=""
+                      className="size-20 shrink-0 rounded-sm object-cover"
+                    />
+                  )}
                   <div className="min-w-0 flex-1 space-y-2">
                     <input
                       className={inputCls}
-                      placeholder="Caption (shown under the photo)"
+                      placeholder="Caption (shown under the photo or video)"
                       value={ph.caption}
                       onChange={(e) => setPhoto(i, { caption: e.target.value })}
                     />
                     <input
                       className={inputCls}
-                      placeholder="Describe the photo"
+                      placeholder="Describe the photo or video"
                       value={ph.alt}
                       onChange={(e) => setPhoto(i, { alt: e.target.value })}
                     />

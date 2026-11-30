@@ -204,8 +204,49 @@ export function categoryOf(it: {
   return CATEGORY_RULES.find(([, re]) => re.test(text))?.[0] ?? "Political Activities";
 }
 
+/*
+ * The news_posts table only accepts its four original categories ('Senate floor', 'Constituency',
+ * '2027 Campaign trail', 'Media coverage'). The category chosen in the CMS is kept in site_settings
+ * (by story web address) and the table gets the nearest original value.
+ */
+export const NEWS_POST_CATEGORY_KEY = "news_post_categories";
+
+/** The nearest value the news_posts table accepts. */
+export function dbCategory(category: string): string {
+  if (/legislat|senate/i.test(category)) return "Senate floor";
+  if (/political|campaign/i.test(category)) return "2027 Campaign trail";
+  if (/media/i.test(category)) return "Media coverage";
+  return "Constituency";
+}
+
+export async function getPostCategoryMap(): Promise<Record<string, string>> {
+  try {
+    const { data } = await db
+      .from("site_settings")
+      .select("value")
+      .eq("key", NEWS_POST_CATEGORY_KEY)
+      .maybeSingle();
+    const v = (data as { value: unknown } | null)?.value;
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Records a story's chosen category (and drops the entry under its old web address). */
+export async function setPostCategory(slug: string, category: string, oldSlug?: string) {
+  const map = await getPostCategoryMap();
+  if (oldSlug && oldSlug !== slug) delete map[oldSlug];
+  map[slug] = category;
+  const { error } = await db
+    .from("site_settings")
+    .upsert({ key: NEWS_POST_CATEGORY_KEY, value: map }, { onConflict: "key" });
+  if (error) throw error;
+}
+
 /** The office's own news posts (press releases), by their CMS category. */
-export function postCategory(category: string, title: string): NewsCategory {
+export function postCategory(category: string, title: string, chosen?: string): NewsCategory {
+  if (chosen?.trim()) return chosen.trim();
   const c = (category ?? "").trim();
   // Categories from before the office's list.
   if (/^senate( floor)?$/i.test(c)) return "Legislative Activities";

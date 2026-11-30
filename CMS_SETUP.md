@@ -365,3 +365,17 @@ After uploading and republishing, open **Start here** and apply “Recognition: 
 - **Categories**: “Press Release” is a category; pick **+ New category…** in a story’s Category box to add your own.
   Media coverage links can be given a category too (or left on automatic).
 - Story pages no longer show a “Photos from the event” heading; extra photos (optional) show under the story.
+
+## Update 28: news save fix, videos in news, Videos page, contact button
+
+After uploading and republishing, open **Start here** and apply “Add the Videos page to the News & Media menu”.
+
+- **News save error fixed** (“violates check constraint news_posts_category_check”): the database only accepts its four
+  original categories, so the chosen category (Press Release, Others, any new one) is now stored separately in
+  site_settings (`news_post_categories`) and the table gets the nearest original value. No database change needed.
+- **Videos in news stories**: “More photos and videos” accepts video files (mp4, mov, webm) and YouTube links.
+- **Videos page** (`/videos`, News & Media → Videos): tabs for Media rounds, Projects, Endorsements, Testimonials,
+  Recognition and awards. Add videos in the CMS under **Videos** (upload a file or paste a YouTube link, pick the tab).
+  The tab is stored in site_settings (`video_categories`).
+- **Contact page**: the gold “Send an enquiry” button is at the top right, above the local government tabs, and scrolls
+  to the form.

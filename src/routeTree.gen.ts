@@ -21,6 +21,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RecordAgendaRouteImport } from './routes/record-agenda'
 import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as SupportRouteImport } from './routes/support'
+import { Route as VideosRouteImport } from './routes/videos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAchievementsRouteImport } from './routes/admin.achievements'
 import { Route as AdminBiographyRouteImport } from './routes/admin.biography'
@@ -32,6 +33,7 @@ import { Route as AdminResetRouteImport } from './routes/admin.reset'
 import { Route as AdminSetupRouteImport } from './routes/admin.setup'
 import { Route as AdminSignupsRouteImport } from './routes/admin.signups'
 import { Route as AdminTeamRouteImport } from './routes/admin.team'
+import { Route as AdminVideosRouteImport } from './routes/admin.videos'
 import { Route as NewsIndexRouteImport } from './routes/news.index'
 import { Route as NewsSlugRouteImport } from './routes/news.$slug'
 import { Route as AdminNewsIndexRouteImport } from './routes/admin.news.index'
@@ -99,6 +101,11 @@ const SupportRoute = SupportRouteImport.update({
   path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VideosRoute = VideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -154,6 +161,11 @@ const AdminTeamRoute = AdminTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminVideosRoute = AdminVideosRouteImport.update({
+  id: '/videos',
+  path: '/videos',
+  getParentRoute: () => AdminRoute,
+} as any)
 const NewsIndexRoute = NewsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -198,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/record-agenda': typeof RecordAgendaRoute
   '/sitemap': typeof SitemapRoute
   '/support': typeof SupportRoute
+  '/videos': typeof VideosRoute
   '/admin/achievements': typeof AdminAchievementsRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/content': typeof AdminContentRoute
@@ -208,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/signups': typeof AdminSignupsRoute
   '/admin/team': typeof AdminTeamRoute
+  '/admin/videos': typeof AdminVideosRoute
   '/news/$slug': typeof NewsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/news/': typeof NewsIndexRoute
@@ -227,6 +241,7 @@ export interface FileRoutesByTo {
   '/record-agenda': typeof RecordAgendaRoute
   '/sitemap': typeof SitemapRoute
   '/support': typeof SupportRoute
+  '/videos': typeof VideosRoute
   '/admin/achievements': typeof AdminAchievementsRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/content': typeof AdminContentRoute
@@ -237,6 +252,7 @@ export interface FileRoutesByTo {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/signups': typeof AdminSignupsRoute
   '/admin/team': typeof AdminTeamRoute
+  '/admin/videos': typeof AdminVideosRoute
   '/news/$slug': typeof NewsSlugRoute
   '/admin': typeof AdminIndexRoute
   '/news': typeof NewsIndexRoute
@@ -259,6 +275,7 @@ export interface FileRoutesById {
   '/record-agenda': typeof RecordAgendaRoute
   '/sitemap': typeof SitemapRoute
   '/support': typeof SupportRoute
+  '/videos': typeof VideosRoute
   '/admin/achievements': typeof AdminAchievementsRoute
   '/admin/biography': typeof AdminBiographyRoute
   '/admin/content': typeof AdminContentRoute
@@ -269,6 +286,7 @@ export interface FileRoutesById {
   '/admin/setup': typeof AdminSetupRoute
   '/admin/signups': typeof AdminSignupsRoute
   '/admin/team': typeof AdminTeamRoute
+  '/admin/videos': typeof AdminVideosRoute
   '/news/$slug': typeof NewsSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/news/': typeof NewsIndexRoute
@@ -292,6 +310,7 @@ export interface FileRouteTypes {
     | '/record-agenda'
     | '/sitemap'
     | '/support'
+    | '/videos'
     | '/admin/achievements'
     | '/admin/biography'
     | '/admin/content'
@@ -302,6 +321,7 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/signups'
     | '/admin/team'
+    | '/admin/videos'
     | '/news/$slug'
     | '/admin/'
     | '/news/'
@@ -321,6 +341,7 @@ export interface FileRouteTypes {
     | '/record-agenda'
     | '/sitemap'
     | '/support'
+    | '/videos'
     | '/admin/achievements'
     | '/admin/biography'
     | '/admin/content'
@@ -331,6 +352,7 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/signups'
     | '/admin/team'
+    | '/admin/videos'
     | '/news/$slug'
     | '/admin'
     | '/news'
@@ -352,6 +374,7 @@ export interface FileRouteTypes {
     | '/record-agenda'
     | '/sitemap'
     | '/support'
+    | '/videos'
     | '/admin/achievements'
     | '/admin/biography'
     | '/admin/content'
@@ -362,6 +385,7 @@ export interface FileRouteTypes {
     | '/admin/setup'
     | '/admin/signups'
     | '/admin/team'
+    | '/admin/videos'
     | '/news/$slug'
     | '/admin/'
     | '/news/'
@@ -384,6 +408,7 @@ export interface RootRouteChildren {
   RecordAgendaRoute: typeof RecordAgendaRoute
   SitemapRoute: typeof SitemapRoute
   SupportRoute: typeof SupportRoute
+  VideosRoute: typeof VideosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -472,6 +497,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/videos': {
+      id: '/videos'
+      path: '/videos'
+      fullPath: '/videos'
+      preLoaderRoute: typeof VideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -549,6 +581,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminTeamRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/videos': {
+      id: '/admin/videos'
+      path: '/videos'
+      fullPath: '/admin/videos'
+      preLoaderRoute: typeof AdminVideosRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/news/': {
       id: '/news/'
       path: '/'
@@ -605,6 +644,7 @@ interface AdminRouteChildren {
   AdminSetupRoute: typeof AdminSetupRoute
   AdminSignupsRoute: typeof AdminSignupsRoute
   AdminTeamRoute: typeof AdminTeamRoute
+  AdminVideosRoute: typeof AdminVideosRoute
   AdminIndexRoute: typeof AdminIndexRoute
   AdminNewsIdRoute: typeof AdminNewsIdRoute
   AdminPagesIdRoute: typeof AdminPagesIdRoute
@@ -623,6 +663,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSetupRoute: AdminSetupRoute,
   AdminSignupsRoute: AdminSignupsRoute,
   AdminTeamRoute: AdminTeamRoute,
+  AdminVideosRoute: AdminVideosRoute,
   AdminIndexRoute: AdminIndexRoute,
   AdminNewsIdRoute: AdminNewsIdRoute,
   AdminPagesIdRoute: AdminPagesIdRoute,
@@ -657,6 +698,7 @@ const rootRouteChildren: RootRouteChildren = {
   RecordAgendaRoute: RecordAgendaRoute,
   SitemapRoute: SitemapRoute,
   SupportRoute: SupportRoute,
+  VideosRoute: VideosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

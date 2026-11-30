@@ -2,7 +2,7 @@ import { ApcBadge } from "@/components/site/ApcBadge";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { useSiteSettings } from "@/lib/use-settings";
 import { signupSchema, submitSignup, type SignupInput } from "@/lib/signup.functions";
 import { btn } from "@/components/site/ui";
@@ -107,9 +107,24 @@ function GetInvolved() {
     mutation.mutate(parsed.data as SignupInput);
   }
 
+  // Smooth-scroll to the form and put the cursor in its first box.
+  const toForm = (e: MouseEvent) => {
+    e.preventDefault();
+    const form = document.getElementById("signup");
+    form?.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.history.replaceState(null, "", "#signup");
+    setTimeout(() => document.getElementById("fullName")?.focus({ preventScroll: true }), 600);
+  };
+  const enquiryButton = (
+    <a href="#signup" onClick={toForm} className={`${btn.gold} w-full sm:w-auto`}>
+      Send an enquiry
+    </a>
+  );
+  const hasContacts = contacts.people.length > 0;
+
   return (
     <>
-      <LgaContactsSection data={contacts} />
+      <LgaContactsSection data={contacts} action={enquiryButton} />
 
       <section className="py-12 sm:py-14">
         <div className="wrap grid gap-12 lg:grid-cols-2">
@@ -136,17 +151,17 @@ function GetInvolved() {
             </ul>
 
             <div className="mt-auto pt-7">
-              <a href="#signup" className={`${btn.gold} w-full sm:w-auto`}>
-                Send an enquiry
-              </a>
-              <p className="mt-5 text-[13px] text-muted-foreground">
-                For matters in your local government, you can also contact the liaison officers
-                listed above.
-              </p>
+              {!hasContacts && enquiryButton}
+              {hasContacts && (
+                <p className="text-[13px] text-muted-foreground">
+                  For matters in your local government, you can also contact the liaison officers
+                  listed above.
+                </p>
+              )}
             </div>
           </div>
 
-          <div id="signup" className="border border-border bg-card p-6 sm:p-8">
+          <div id="signup" className="scroll-mt-28 border border-border bg-card p-6 sm:p-8">
             <h2 className="mb-5 text-[19px] font-semibold">Send an enquiry</h2>
 
             {mutation.isSuccess ? (

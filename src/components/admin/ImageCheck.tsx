@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { CheckCircle2, ImageOff, Loader2, ScanSearch } from "lucide-react";
+import { mediaKind } from "@/lib/media-kind";
 import { db } from "@/lib/db";
 import { IMAGE_SLOTS, mergeSettings } from "@/lib/cms-defaults";
 import { normalizeItems } from "@/lib/achievements-data";
@@ -79,6 +80,8 @@ async function collect(): Promise<Ref[]> {
       (n.photos as { url?: string }[]).forEach(
         (p, i) =>
           p?.url &&
+          // Only photos are checked; videos and YouTube links are not images.
+          mediaKind(p.url) === "image" &&
           refs.push({ url: p.url, where: `News: ${n.title} (photo ${i + 1})`, fix: "/admin/news" }),
       );
   }
@@ -107,10 +110,17 @@ async function collect(): Promise<Ref[]> {
       if (sec.type === "text" && sec.image)
         refs.push({ url: sec.image, where: `${p.title}: ${sec.heading || "text"} photo`, fix });
       if (sec.type === "cards")
-        sec.items.forEach((c) => c.image && refs.push({ url: c.image, where: `${p.title}: card “${c.title}”`, fix }));
+        sec.items.forEach(
+          (c) =>
+            c.image && refs.push({ url: c.image, where: `${p.title}: card “${c.title}”`, fix }),
+        );
       if (sec.type === "gallery")
         sec.images.forEach((g, i) =>
-          refs.push({ url: g.url, where: `${p.title}: ${sec.heading || "gallery"} photo ${i + 1}`, fix }),
+          refs.push({
+            url: g.url,
+            where: `${p.title}: ${sec.heading || "gallery"} photo ${i + 1}`,
+            fix,
+          }),
         );
     }
   }
