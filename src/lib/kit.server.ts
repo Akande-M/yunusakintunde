@@ -100,7 +100,7 @@ export async function diagnoseKit(email?: string): Promise<KitCheck[]> {
   });
 
   const tags = await kitGet("/tags?per_page=1000", key);
-  const list = ((tags.body["tags"] ?? []) as { id: number; name: string }[]) ?? [];
+  const list = ((tags.body["tags"] ?? []) as { id: number; name: string }[]);
   const found = list.find((t) => String(t.id) === tag);
   out.push(
     found
@@ -140,7 +140,7 @@ export async function diagnoseKit(email?: string): Promise<KitCheck[]> {
             : `In Kit but “${state}”. Kit sends nothing to unsubscribed, bounced or complained addresses; test with a different email.`,
       });
       const t = await kitGet(`/subscribers/${String(sub["id"])}/tags`, key);
-      const theirs = ((t.body["tags"] ?? []) as { id: number; name: string }[]) ?? [];
+      const theirs = ((t.body["tags"] ?? []) as { id: number; name: string }[]);
       const has = theirs.some((x) => String(x.id) === tag);
       out.push({
         label: "Subscriber has the welcome tag",
