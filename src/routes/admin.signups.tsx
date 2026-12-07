@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { KitCheckCard } from "@/components/admin/KitCheckCard";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, MessageCircle, Phone } from "lucide-react";
 import { format } from "date-fns";
@@ -178,6 +179,9 @@ function Signups() {
           ) : undefined
         }
       />
+      <div className="mb-6">
+        <KitCheckCard />
+      </div>
       <div
         role="tablist"
         className="mb-4 inline-flex flex-wrap gap-1 rounded-sm border border-border bg-card p-1"

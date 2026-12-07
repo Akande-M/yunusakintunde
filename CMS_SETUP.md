@@ -394,3 +394,9 @@ After uploading and republishing, open **Start here** and apply “Add the Video
 - Each sign-up is added to Kit and tagged with tag 26934224 (`KIT_TAG_ID`); the tag starts the welcome email.
 - **Server setting required:** `KIT_API_KEY` = the Kit v4 API key. Set it on the host (Vercel → Settings → Environment
   Variables; cPanel → Setup Node.js App → Environment variables), never in this public repository.
+
+## Update 32: Kit set-up check in the CMS
+
+**Sign-ups → Mailing list (Kit): check the set-up.** Run on the live server: confirms KIT_API_KEY is set, Kit accepts it,
+tag 26934224 exists (and its name), and whether an email is in Kit, active and tagged. “Send test sign-up” signs an
+address up the same way as the footer form. Each failed step says what to fix.
