@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SITE } from "@/lib/site-data";
 import { useSiteSettings } from "@/lib/use-settings";
+import { NewsletterSignup } from "./NewsletterSignup";
 
 const explore = [
   { to: "/achievements", label: "Achievements" },
@@ -49,6 +50,8 @@ export function Footer() {
           </ul>
         </div>
       )}
+
+      <NewsletterSignup />
 
       <div className="wrap grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>

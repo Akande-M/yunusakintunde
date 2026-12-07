@@ -36,6 +36,7 @@ const EMPTY: SignupInput = {
   lgaWard: "",
   intent: "Constituency enquiry",
   message: "",
+  newsletter: false,
   consent: false as unknown as true,
 };
 
@@ -281,6 +282,19 @@ function GetInvolved() {
                     {errors["consent"]}
                   </p>
                 )}
+
+                <label className="mb-4 flex cursor-pointer items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={values.newsletter === true}
+                    onChange={(e) => set("newsletter", e.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 accent-[var(--primary)]"
+                  />
+                  <span className="text-[12.5px] leading-relaxed">
+                    Also send me email updates from the Senator’s office (optional; unsubscribe at
+                    any time).
+                  </span>
+                </label>
 
                 {mutation.isError && (
                   <p role="alert" className="mb-3 text-[13px] font-semibold text-destructive">

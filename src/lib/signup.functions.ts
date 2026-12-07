@@ -25,6 +25,8 @@ export const signupSchema = z.object({
     "Share project testimonial",
   ]),
   message: z.string().trim().max(1000).optional(),
+  /** Optional: also join the Kit mailing list (welcome email, then updates). */
+  newsletter: z.boolean().optional(),
   consent: z.literal(true, {
     errorMap: () => ({ message: "Please confirm your consent to continue" }),
   }),
@@ -83,6 +85,16 @@ export const submitSignup = createServerFn({ method: "POST" })
     if (!saved) {
       console.error("[signup] NOT STORED, payload:", payload);
       throw new Error("We couldn't submit your details. Please try again in a moment.");
+    }
+
+    // The enquiry is already saved; a mailing-list problem must not make it look failed.
+    if (data.newsletter) {
+      try {
+        const { subscribeToKit } = await import("@/lib/kit.server");
+        await subscribeToKit(data.email.toLowerCase(), data.fullName.split(/\s+/)[0]);
+      } catch (err) {
+        console.error("[signup] Kit subscribe failed", err);
+      }
     }
     return { ok: true as const };
   });

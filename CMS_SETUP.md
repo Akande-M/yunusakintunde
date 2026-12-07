@@ -386,3 +386,11 @@ After uploading and republishing, open **Start here** and apply “Add the Video
   a new empty row to type into. Before, the new row was removed instantly because it was empty. Empty rows are still
   dropped when you save. The “10 major achievements” count on the website follows the number of items.
 - `public/sitemap.xml` and `public/robots.txt` (admin excluded) for search engines.
+
+## Update 31: Kit mailing list (welcome email)
+
+- Footer on every page: “Get updates from the Senator’s office” (first name + email → Kit).
+- Contact page enquiry form: optional box “Also send me email updates…” (adds them to Kit after the enquiry is saved).
+- Each sign-up is added to Kit and tagged with tag 26934224 (`KIT_TAG_ID`); the tag starts the welcome email.
+- **Server setting required:** `KIT_API_KEY` = the Kit v4 API key. Set it on the host (Vercel → Settings → Environment
+  Variables; cPanel → Setup Node.js App → Environment variables), never in this public repository.
