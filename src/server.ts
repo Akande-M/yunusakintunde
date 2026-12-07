@@ -44,8 +44,29 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Some hosts hand secrets to the worker only as the fetch `env` argument, not process.env.
+ * Copy them across, and fall back to the public build-time Cloud URL and publishable key.
+ */
+function hydrateProcessEnv(env: unknown) {
+  const g = globalThis as { process?: { env?: Record<string, string | undefined> } };
+  g.process ??= {};
+  g.process.env ??= {};
+  const target = g.process.env;
+  if (env && typeof env === "object") {
+    for (const [k, v] of Object.entries(env as Record<string, unknown>)) {
+      if (typeof v === "string" && !target[k]) target[k] = v;
+    }
+  }
+  target["SUPABASE_URL"] ||= import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
+  target["SUPABASE_PUBLISHABLE_KEY"] ||= import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as
+    | string
+    | undefined;
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    hydrateProcessEnv(env);
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
