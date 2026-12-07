@@ -9,6 +9,10 @@
 - [x] Run the uploaded image-link updates separately.
 - [x] Verify the database changes and save the migration files.
 
+# Round face favicon
+
+- [x] Re-crop the round tab icon so his whole face shows, and verify it at real icon sizes.
+
 # Live website error
 
 - [x] Identify the missing server module in published logs.
